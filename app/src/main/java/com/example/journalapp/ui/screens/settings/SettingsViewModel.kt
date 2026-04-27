@@ -1,0 +1,96 @@
+package com.example.journalapp.ui.screens.settings
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.journalapp.data.preferences.PreferencesManager
+import com.example.journalapp.domain.repository.JournalRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import androidx.work.*
+import java.util.*
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
+import java.io.File
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val preferencesManager: PreferencesManager,
+    private val repository: JournalRepository,
+    @ApplicationContext private val context: Context
+) : ViewModel() {
+
+    val isBiometricEnabled: StateFlow<Boolean> = preferencesManager.isBiometricEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val reminderTime: StateFlow<String> = preferencesManager.reminderTime
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "20:00")
+
+    fun toggleBiometric(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesManager.setBiometricEnabled(enabled)
+        }
+    }
+
+    fun updateReminderTime(time: String) {
+        viewModelScope.launch {
+            preferencesManager.setReminderTime(time)
+            scheduleNotification(time)
+        }
+    }
+
+    private fun scheduleNotification(time: String) {
+        val workManager = WorkManager.getInstance(context)
+        workManager.cancelAllWorkByTag("daily_reminder")
+
+        val parts = time.split(":")
+        val hour = parts[0].toInt()
+        val minute = parts[1].toInt()
+
+        val calendar = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            if (before(Calendar.getInstance())) {
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+        }
+
+        val delay = calendar.timeInMillis - System.currentTimeMillis()
+
+        val request = PeriodicWorkRequestBuilder<com.example.journalapp.worker.ReminderWorker>(24, TimeUnit.HOURS)
+            .setInitialDelay(delay, TimeUnit.MILLISECONDS)
+            .addTag("daily_reminder")
+            .build()
+
+        workManager.enqueueUniquePeriodicWork(
+            "daily_reminder",
+            ExistingPeriodicWorkPolicy.REPLACE,
+            request
+        )
+    }
+
+    fun exportToCSV(onResult: (File?) -> Unit) {
+        viewModelScope.launch {
+            val entries = repository.getAllEntries().first()
+            if (entries.isEmpty()) {
+                onResult(null)
+                return@launch
+            }
+
+            val file = File(context.cacheDir, "journal_export.csv")
+            file.bufferedWriter().use { out ->
+                out.write("Date,Title,Mood,Intensity,Content\n")
+                entries.forEach {
+                    out.write("${it.date},\"${it.title}\",\"${it.mood}\",${it.moodIntensity},\"${it.content}\"\n")
+                }
+            }
+            onResult(file)
+        }
+    }
+}
