@@ -1,17 +1,16 @@
 package com.example.journalapp.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.journalapp.ui.screens.auth.AuthViewModel
 import com.example.journalapp.ui.screens.entry_detail.EntryDetailScreen
 import com.example.journalapp.ui.screens.add_entry.AddEntryScreen
 import com.example.journalapp.ui.screens.calendar.CalendarScreen
@@ -19,19 +18,53 @@ import com.example.journalapp.ui.screens.dashboard.DashboardScreen
 import com.example.journalapp.ui.screens.history.HistoryScreen
 import com.example.journalapp.ui.screens.home.HomeScreen
 import com.example.journalapp.ui.screens.settings.SettingsScreen
+import com.example.journalapp.ui.screens.auth.LoginScreen
+import com.example.journalapp.ui.screens.auth.RegisterScreen
 
 @Composable
 fun NavGraph(navController: NavHostController) {
+    val authViewModel: AuthViewModel = hiltViewModel()
+    val authState by authViewModel.uiState.collectAsState()
+
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route
+        startDestination = Screen.Login.route
     ) {
+        composable(Screen.Login.route) {
+            LaunchedEffect(Unit) {
+                authViewModel.resetState()
+            }
+            LoginScreen(
+                viewModel = authViewModel,
+                onLoginClick = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                onRegisterClick = { navController.navigate(Screen.Register.route) }
+            )
+        }
+        composable(Screen.Register.route) {
+            RegisterScreen(
+                viewModel = authViewModel,
+                onRegisterClick = {
+                    navController.navigate(Screen.Home.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                onBackToLogin = {
+                    authViewModel.resetState()
+                    navController.popBackStack()
+                }
+            )
+        }
         composable(Screen.Home.route) {
             HomeScreen(
                 onAddEntry = { navController.navigate(Screen.AddEntry.route) },
                 onNavigateToHistory = { navController.navigate(Screen.History.route) },
                 onNavigateToAnalytics = { navController.navigate(Screen.Analytics.route) },
                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
+                onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
                 onEntryClick = { entryId -> navController.navigate(Screen.EntryDetail.createRoute(entryId)) }
             )
         }
@@ -44,7 +77,7 @@ fun NavGraph(navController: NavHostController) {
                 onEntryClick = { entryId -> navController.navigate(Screen.EntryDetail.createRoute(entryId)) }
             )
         }
-        composable("calendar") {
+        composable(Screen.Calendar.route) {
             CalendarScreen(
                 onBack = { navController.popBackStack() },
                 onEntryClick = { entryId -> navController.navigate(Screen.EntryDetail.createRoute(entryId)) }
@@ -54,7 +87,14 @@ fun NavGraph(navController: NavHostController) {
             DashboardScreen(onBack = { navController.popBackStack() })
         }
         composable(Screen.Settings.route) {
-            SettingsScreen(onBack = { navController.popBackStack() })
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onLogout = {
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Home.route) { inclusive = true }
+                    }
+                }
+            )
         }
         composable(
             route = Screen.EntryDetail.route,
@@ -62,12 +102,5 @@ fun NavGraph(navController: NavHostController) {
         ) {
             EntryDetailScreen(onBack = { navController.popBackStack() })
         }
-    }
-}
-
-@Composable
-fun PlaceholderScreen(name: String) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = name)
     }
 }

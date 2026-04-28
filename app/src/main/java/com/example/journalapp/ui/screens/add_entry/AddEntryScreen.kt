@@ -2,8 +2,12 @@ package com.example.journalapp.ui.screens.add_entry
 
 import android.Manifest
 import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -12,9 +16,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -34,29 +44,44 @@ fun AddEntryScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("New Entry", fontWeight = FontWeight.Bold) },
+            CenterAlignedTopAppBar(
+                title = { Text("Record Entry", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
                     }
                 },
                 actions = {
-                    if (uiState.isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp).padding(end = 16.dp),
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        IconButton(onClick = { viewModel.saveEntry(onBack) }) {
-                            Icon(Icons.Rounded.Save, contentDescription = "Save")
-                        }
+                    TextButton(onClick = { viewModel.saveEntry(onBack) }) {
+                        Text("Done", fontWeight = FontWeight.Bold)
                     }
                 }
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            MaterialTheme.colorScheme.surface,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
+                        )
+                    )
+                )
+                .verticalScroll(scrollState),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(32.dp))
+
+            RecordingHeader(isRecording = speechState.isSpeaking)
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            RecordingButton(
+                isRecording = speechState.isSpeaking,
                 onClick = {
                     if (speechState.isSpeaking) {
                         viewModel.stopListening()
@@ -67,147 +92,190 @@ fun AddEntryScreen(
                             permissionState.launchPermissionRequest()
                         }
                     }
-                },
-                containerColor = if (speechState.isSpeaking) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Icon(
-                    imageVector = if (speechState.isSpeaking) Icons.Rounded.MicOff else Icons.Rounded.Mic,
-                    contentDescription = if (speechState.isSpeaking) "Stop Listening" else "Start Voice Journaling"
-                )
-            }
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-                .verticalScroll(scrollState),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+                }
+            )
+
+            Spacer(modifier = Modifier.height(48.dp))
+
+            RecordingFeedback(
+                spokenText = speechState.spokenText,
+                isRecording = speechState.isSpeaking
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            MoodSelectionSection(
+                selectedMood = uiState.mood,
+                onMoodSelected = viewModel::onMoodChange
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                text = "Entry Details",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            )
+
             OutlinedTextField(
                 value = uiState.title,
                 onValueChange = viewModel::onTitleChange,
-                label = { Text("Title") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = { Text("Title (Optional)") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                shape = MaterialTheme.shapes.medium
             )
 
             OutlinedTextField(
                 value = uiState.content,
                 onValueChange = viewModel::onContentChange,
-                label = { Text("How was your day?") },
+                label = { Text("Your thoughts...") },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 200.dp),
-                placeholder = {
-                    if (speechState.isSpeaking) {
-                        Text(speechState.spokenText.ifEmpty { "Listening..." })
-                    }
-                }
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .heightIn(min = 120.dp),
+                shape = MaterialTheme.shapes.medium
             )
 
-            if (speechState.isSpeaking) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.dp
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text(
-                            text = speechState.spokenText.ifEmpty { "Listening..." },
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                }
-            }
-
-            Text(
-                text = "How are you feeling?",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            MoodSelector(
-                selectedMood = uiState.mood,
-                onMoodSelected = viewModel::onMoodChange
-            )
-
-            Text(
-                text = "Intensity: ${uiState.moodIntensity}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Slider(
-                value = uiState.moodIntensity.toFloat(),
-                onValueChange = { viewModel.onIntensityChange(it.toInt()) },
-                valueRange = 1f..10f,
-                steps = 9
-            )
-            
-            Spacer(modifier = Modifier.height(80.dp)) // Space for FAB
+            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 }
 
 @Composable
-fun MoodSelector(
-    selectedMood: String,
-    onMoodSelected: (String) -> Unit
-) {
-    val moods = listOf(
-        "Happy" to Icons.Rounded.SentimentVerySatisfied,
-        "Sad" to Icons.Rounded.SentimentVeryDissatisfied,
-        "Angry" to Icons.Rounded.SentimentDissatisfied,
-        "Neutral" to Icons.Rounded.SentimentNeutral,
-        "Excited" to Icons.Rounded.Celebration
+fun RecordingHeader(isRecording: Boolean) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = if (isRecording) "Recording..." else "Tap to start",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+        )
+        if (isRecording) {
+            Text(
+                text = "Speak clearly into the microphone",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun RecordingButton(isRecording: Boolean, onClick: () -> Unit) {
+    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
+    val scale by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = if (isRecording) 1.2f else 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse_scale"
     )
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        moods.forEach { (name, icon) ->
-            MoodItem(
-                name = name,
-                icon = icon,
-                isSelected = selectedMood == name,
-                onClick = { onMoodSelected(name) }
+    Box(contentAlignment = Alignment.Center) {
+        if (isRecording) {
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .scale(scale)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.error.copy(alpha = 0.2f))
+            )
+        }
+        
+        Surface(
+            modifier = Modifier
+                .size(100.dp)
+                .clickable(onClick = onClick),
+            shape = CircleShape,
+            color = if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            shadowElevation = 8.dp
+        ) {
+            Icon(
+                imageVector = if (isRecording) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(24.dp)
+                    .fillMaxSize(),
+                tint = Color.White
             )
         }
     }
 }
 
 @Composable
-fun MoodItem(
-    name: String,
-    icon: ImageVector,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(4.dp)
+fun RecordingFeedback(spokenText: String, isRecording: Boolean) {
+    AnimatedVisibility(
+        visible = isRecording || spokenText.isNotEmpty(),
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically()
     ) {
-        FilterChip(
-            selected = isSelected,
-            onClick = onClick,
-            label = { Text(name) },
-            leadingIcon = {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            shape = MaterialTheme.shapes.medium,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f)
+            )
+        ) {
+            Text(
+                text = spokenText.ifEmpty { "Listening..." },
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(20.dp),
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+@Composable
+fun MoodSelectionSection(selectedMood: String, onMoodSelected: (String) -> Unit) {
+    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+        Text(
+            text = "Current Mood",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val moods = listOf(
+                "Happy" to Icons.Rounded.SentimentVerySatisfied,
+                "Sad" to Icons.Rounded.SentimentVeryDissatisfied,
+                "Neutral" to Icons.Rounded.SentimentNeutral,
+                "Anxious" to Icons.Rounded.SentimentDissatisfied
+            )
+            
+            moods.forEach { (name, icon) ->
+                MoodChip(
+                    name = name,
+                    icon = icon,
+                    isSelected = selectedMood == name,
+                    onClick = { onMoodSelected(name) }
                 )
             }
-        )
+        }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MoodChip(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = isSelected,
+        onClick = onClick,
+        label = { Text(name) },
+        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
+        shape = CircleShape
+    )
 }

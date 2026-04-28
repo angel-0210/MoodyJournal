@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.journalapp.data.preferences.PreferencesManager
 import com.example.journalapp.ui.navigation.NavGraph
 import com.example.journalapp.ui.screens.lock.LockScreen
+import com.example.journalapp.ui.screens.splash.SplashScreen
 import com.example.journalapp.ui.theme.JournalAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -24,14 +25,19 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             JournalAppTheme {
+                var showSplash by remember { mutableStateOf(true) }
                 val isBiometricEnabled by preferencesManager.isBiometricEnabled.collectAsState(initial = false)
-                var isUnlocked by remember { mutableStateOf(!isBiometricEnabled) }
+                var isUnlocked by remember { mutableStateOf(false) }
 
-                if (isUnlocked || !isBiometricEnabled) {
-                    val navController = rememberNavController()
-                    NavGraph(navController = navController)
+                if (showSplash) {
+                    SplashScreen(onSplashFinished = { showSplash = false })
                 } else {
-                    LockScreen(onAuthenticated = { isUnlocked = true })
+                    if (isUnlocked || !isBiometricEnabled) {
+                        val navController = rememberNavController()
+                        NavGraph(navController = navController)
+                    } else {
+                        LockScreen(onAuthenticated = { isUnlocked = true })
+                    }
                 }
             }
         }

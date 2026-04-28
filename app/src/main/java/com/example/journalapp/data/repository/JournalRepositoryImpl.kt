@@ -31,11 +31,11 @@ class JournalRepositoryImpl @Inject constructor(
         val entry = JournalEntry(
             title = title,
             content = content,
-            mood = if (aiResult.mood != "Error" && aiResult.mood != "Unknown") aiResult.mood else userMood,
+            mood = if (aiResult.mood != "Error" && aiResult.mood.isNotEmpty()) aiResult.mood else userMood,
             moodIntensity = intensity,
-            stressLevel = aiResult.stressLevel,
-            aiSuggestions = aiResult.suggestions.joinToString("\n"),
-            emotionTags = aiResult.tags.joinToString(",")
+            stressLevel = if (aiResult.stressLevel > 0) aiResult.stressLevel else 5,
+            aiSuggestions = if (aiResult.suggestions.isNotEmpty()) aiResult.suggestions.joinToString("\n") else "",
+            emotionTags = if (aiResult.tags.isNotEmpty()) aiResult.tags.joinToString(",") else ""
         )
         journalDao.insertEntry(entry)
     }

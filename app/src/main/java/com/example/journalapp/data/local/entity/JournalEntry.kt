@@ -2,7 +2,6 @@ package com.example.journalapp.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import java.util.Date
 
 @Entity(tableName = "journal_entries")
 data class JournalEntry(

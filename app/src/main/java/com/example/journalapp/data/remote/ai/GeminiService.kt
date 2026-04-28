@@ -50,9 +50,12 @@ class GeminiService @Inject constructor() {
             val jsonResponse = response.text ?: "{}"
             val jsonObject = JSONObject(jsonResponse)
 
+            val aiMood = jsonObject.optString("mood", "Neutral")
+            val validMoods = listOf("Happy", "Sad", "Anxious", "Neutral", "Angry", "Excited")
+
             SentimentResult(
-                mood = jsonObject.optString("mood", "Neutral"),
-                stressLevel = jsonObject.optInt("stressLevel", 5),
+                mood = if (aiMood in validMoods) aiMood else "Neutral",
+                stressLevel = jsonObject.optInt("stressLevel", 5).coerceIn(1, 10),
                 suggestions = mutableListOf<String>().apply {
                     val arr = jsonObject.optJSONArray("suggestions")
                     if (arr != null) {

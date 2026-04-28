@@ -7,10 +7,12 @@ import com.example.journalapp.data.preferences.PreferencesManager
 import com.example.journalapp.domain.repository.JournalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import androidx.work.*
 import java.util.*
@@ -30,6 +32,9 @@ class SettingsViewModel @Inject constructor(
 
     val reminderTime: StateFlow<String> = preferencesManager.reminderTime
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "20:00")
+
+    private val _logoutEvent = MutableStateFlow(false)
+    val logoutEvent: StateFlow<Boolean> = _logoutEvent
 
     fun toggleBiometric(enabled: Boolean) {
         viewModelScope.launch {
@@ -77,20 +82,41 @@ class SettingsViewModel @Inject constructor(
 
     fun exportToCSV(onResult: (File?) -> Unit) {
         viewModelScope.launch {
-            val entries = repository.getAllEntries().first()
-            if (entries.isEmpty()) {
-                onResult(null)
-                return@launch
-            }
-
-            val file = File(context.cacheDir, "journal_export.csv")
-            file.bufferedWriter().use { out ->
-                out.write("Date,Title,Mood,Intensity,Content\n")
-                entries.forEach {
-                    out.write("${it.date},\"${it.title}\",\"${it.mood}\",${it.moodIntensity},\"${it.content}\"\n")
+            try {
+                val entries = repository.getAllEntries().first()
+                if (entries.isEmpty()) {
+                    onResult(null)
+                    return@launch
                 }
+
+                val file = File(context.cacheDir, "journal_export.csv")
+                file.bufferedWriter().use { out ->
+                    out.write("Date,Title,Mood,Intensity,Content\n")
+                    entries.forEach {
+                        val title = it.title.replace("\"", "\"\"")
+                        val content = it.content.replace("\"", "\"\"")
+                        out.write("${it.date},\"$title\",\"${it.mood}\",${it.moodIntensity},\"$content\"\n")
+                    }
+                }
+                onResult(file)
+            } catch (e: Exception) {
+                onResult(null)
             }
-            onResult(file)
         }
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            try {
+                WorkManager.getInstance(context).cancelAllWorkByTag("daily_reminder")
+                _logoutEvent.update { true }
+            } catch (e: Exception) {
+                _logoutEvent.update { true }
+            }
+        }
+    }
+
+    fun resetLogoutEvent() {
+        _logoutEvent.update { false }
     }
 }

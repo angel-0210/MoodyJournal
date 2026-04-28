@@ -53,7 +53,7 @@ class AddEntryViewModel @Inject constructor(
         // Append spoken text to content when stopped
         val currentSpoken = speechState.value.spokenText
         if (currentSpoken.isNotEmpty()) {
-            _uiState.update { 
+            _uiState.update {
                 it.copy(content = if (it.content.isEmpty()) currentSpoken else "${it.content} $currentSpoken")
             }
         }
@@ -72,6 +72,11 @@ class AddEntryViewModel @Inject constructor(
             onSuccess()
         }
     }
+
+    override fun onCleared() {
+        super.onCleared()
+        speechParser.release()
+    }
 }
 
 data class AddEntryUiState(
@@ -79,5 +84,6 @@ data class AddEntryUiState(
     val content: String = "",
     val mood: String = "Neutral",
     val moodIntensity: Int = 5,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = false,
+    val error: String? = null
 )

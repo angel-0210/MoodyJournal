@@ -40,6 +40,11 @@ class SpeechToTextParser(private val context: Context) : RecognitionListener {
         _state.update { it.copy(isSpeaking = false) }
     }
 
+    fun release() {
+        recognizer?.destroy()
+        recognizer = null
+    }
+
     override fun onPartialResults(partialResults: Bundle?) {
         val data = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
         _state.update { it.copy(spokenText = data?.getOrNull(0) ?: "") }
