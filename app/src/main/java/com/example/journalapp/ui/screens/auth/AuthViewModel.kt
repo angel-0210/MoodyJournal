@@ -56,7 +56,8 @@ class AuthViewModel @Inject constructor(
                 }
 
                 userRepository.loginUser(email, password)
-                    .onSuccess {
+                    .onSuccess { user ->
+                        preferencesManager.setUserData(user.username, user.name, user.email)
                         _uiState.update { state -> state.copy(isLoading = false) }
                         onSuccess()
                     }
@@ -99,6 +100,8 @@ class AuthViewModel @Inject constructor(
 
                 userRepository.registerUser(name, email, password)
                     .onSuccess {
+                        val username = email.substringBefore("@")
+                        preferencesManager.setUserData(username, name, email)
                         _uiState.update { state -> state.copy(isLoading = false) }
                         onSuccess()
                     }

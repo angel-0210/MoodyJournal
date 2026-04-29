@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,6 +33,14 @@ class SettingsViewModel @Inject constructor(
 
     val reminderTime: StateFlow<String> = preferencesManager.reminderTime
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "20:00")
+
+    val userName: StateFlow<String> = preferencesManager.name
+        .map { it ?: "User" }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "User")
+
+    val userEmail: StateFlow<String> = preferencesManager.email
+        .map { it ?: "user@example.com" }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "user@example.com")
 
     private val _logoutEvent = MutableStateFlow(false)
     val logoutEvent: StateFlow<Boolean> = _logoutEvent
@@ -108,6 +117,7 @@ class SettingsViewModel @Inject constructor(
     fun logout() {
         viewModelScope.launch {
             try {
+                preferencesManager.clearUserData()
                 WorkManager.getInstance(context).cancelAllWorkByTag("daily_reminder")
                 _logoutEvent.update { true }
             } catch (e: Exception) {

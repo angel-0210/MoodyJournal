@@ -18,6 +18,9 @@ class PreferencesManager @Inject constructor(
 ) {
     private val biometricKey = booleanPreferencesKey("biometric_enabled")
     private val reminderTimeKey = stringPreferencesKey("reminder_time")
+    private val usernameKey = stringPreferencesKey("username")
+    private val nameKey = stringPreferencesKey("name")
+    private val emailKey = stringPreferencesKey("email")
 
     val isBiometricEnabled: Flow<Boolean> = context.dataStore.data
         .map { preferences ->
@@ -29,6 +32,21 @@ class PreferencesManager @Inject constructor(
             preferences[reminderTimeKey] ?: "20:00"
         }
 
+    val username: Flow<String?> = context.dataStore.data
+        .map { preferences ->
+            preferences[usernameKey]
+        }
+
+    val name: Flow<String?> = context.dataStore.data
+        .map { preferences ->
+            preferences[nameKey]
+        }
+
+    val email: Flow<String?> = context.dataStore.data
+        .map { preferences ->
+            preferences[emailKey]
+        }
+
     suspend fun setBiometricEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[biometricKey] = enabled
@@ -38,6 +56,22 @@ class PreferencesManager @Inject constructor(
     suspend fun setReminderTime(time: String) {
         context.dataStore.edit { preferences ->
             preferences[reminderTimeKey] = time
+        }
+    }
+
+    suspend fun setUserData(username: String, name: String, email: String) {
+        context.dataStore.edit { preferences ->
+            preferences[usernameKey] = username
+            preferences[nameKey] = name
+            preferences[emailKey] = email
+        }
+    }
+
+    suspend fun clearUserData() {
+        context.dataStore.edit { preferences ->
+            preferences.remove(usernameKey)
+            preferences.remove(nameKey)
+            preferences.remove(emailKey)
         }
     }
 }

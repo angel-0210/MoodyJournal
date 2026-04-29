@@ -31,6 +31,8 @@ fun SettingsScreen(
 ) {
     val isBiometricEnabled by viewModel.isBiometricEnabled.collectAsState()
     val reminderTime by viewModel.reminderTime.collectAsState()
+    val userName by viewModel.userName.collectAsState()
+    val userEmail by viewModel.userEmail.collectAsState()
     val logoutEvent by viewModel.logoutEvent.collectAsState()
     val context = LocalContext.current
     val scrollState = rememberScrollState()
@@ -60,7 +62,7 @@ fun SettingsScreen(
                 .padding(padding)
                 .verticalScroll(scrollState)
         ) {
-            ProfileSection()
+            ProfileSection(name = userName, email = userEmail)
             
             Spacer(modifier = Modifier.height(24.dp))
             
@@ -141,7 +143,7 @@ fun SettingsScreen(
 }
 
 @Composable
-fun ProfileSection() {
+fun ProfileSection(name: String, email: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -164,12 +166,12 @@ fun ProfileSection() {
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            "Angel",
+            name,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
         Text(
-            "angel@example.com",
+            email,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

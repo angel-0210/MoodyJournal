@@ -94,7 +94,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
-                    WelcomeHeader()
+                    WelcomeHeader(userName = homeState.userName)
                 }
 
                 item {
@@ -137,10 +137,10 @@ fun HomeScreen(
 }
 
 @Composable
-fun WelcomeHeader() {
+fun WelcomeHeader(userName: String) {
     Column(modifier = Modifier.padding(vertical = 8.dp)) {
         Text(
-            text = "Hello, Angel",
+            text = "Hello, $userName",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
