@@ -4,10 +4,12 @@ import android.Manifest
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -26,6 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.journalapp.ui.components.*
+import com.example.journalapp.ui.theme.*
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -42,106 +46,104 @@ fun AddEntryScreen(
 
     val permissionState = rememberPermissionState(permission = Manifest.permission.RECORD_AUDIO)
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Record Entry", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    TextButton(onClick = { viewModel.saveEntry(onBack) }) {
-                        Text("Done", fontWeight = FontWeight.Bold)
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.05f)
-                        )
+    CloudBackground {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text("New Reflection", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        }
+                    },
+                    actions = {
+                        TextButton(onClick = { viewModel.saveEntry(onBack) }) {
+                            Text("Save", fontWeight = FontWeight.Bold, color = HighlightColor)
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = Color.Transparent
                     )
                 )
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(32.dp))
+            },
+            containerColor = Color.Transparent
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(32.dp))
 
-            RecordingHeader(isRecording = speechState.isSpeaking)
+                RecordingHeader(isRecording = speechState.isSpeaking)
 
-            Spacer(modifier = Modifier.height(48.dp))
+                Spacer(modifier = Modifier.height(48.dp))
 
-            RecordingButton(
-                isRecording = speechState.isSpeaking,
-                onClick = {
-                    if (speechState.isSpeaking) {
-                        viewModel.stopListening()
-                    } else {
-                        if (permissionState.status.isGranted) {
-                            viewModel.startListening()
+                RecordingButton(
+                    isRecording = speechState.isSpeaking,
+                    onClick = {
+                        if (speechState.isSpeaking) {
+                            viewModel.stopListening()
                         } else {
-                            permissionState.launchPermissionRequest()
+                            if (permissionState.status.isGranted) {
+                                viewModel.startListening()
+                            } else {
+                                permissionState.launchPermissionRequest()
+                            }
                         }
                     }
+                )
+
+                Spacer(modifier = Modifier.height(48.dp))
+
+                RecordingFeedback(
+                    spokenText = speechState.spokenText,
+                    isRecording = speechState.isSpeaking
+                )
+
+                Spacer(modifier = Modifier.height(40.dp))
+
+                CloudCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    alpha = 0.4f
+                ) {
+                    MoodSelectionSection(
+                        selectedMood = uiState.mood,
+                        onMoodSelected = viewModel::onMoodChange
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Text(
+                        text = "Reflection Details",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    CloudTextField(
+                        value = uiState.title,
+                        onValueChange = viewModel::onTitleChange,
+                        label = "Title (Optional)"
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    CloudTextField(
+                        value = uiState.content,
+                        onValueChange = viewModel::onContentChange,
+                        label = "Your thoughts...",
+                        modifier = Modifier.heightIn(min = 150.dp)
+                    )
                 }
-            )
 
-            Spacer(modifier = Modifier.height(48.dp))
-
-            RecordingFeedback(
-                spokenText = speechState.spokenText,
-                isRecording = speechState.isSpeaking
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            MoodSelectionSection(
-                selectedMood = uiState.mood,
-                onMoodSelected = viewModel::onMoodChange
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Text(
-                text = "Entry Details",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-            )
-
-            OutlinedTextField(
-                value = uiState.title,
-                onValueChange = viewModel::onTitleChange,
-                label = { Text("Title (Optional)") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
-                shape = MaterialTheme.shapes.medium
-            )
-
-            OutlinedTextField(
-                value = uiState.content,
-                onValueChange = viewModel::onContentChange,
-                label = { Text("Your thoughts...") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 8.dp)
-                    .heightIn(min = 120.dp),
-                shape = MaterialTheme.shapes.medium
-            )
-
-            Spacer(modifier = Modifier.height(40.dp))
+                Spacer(modifier = Modifier.height(40.dp))
+            }
         }
     }
 }
@@ -150,16 +152,16 @@ fun AddEntryScreen(
 fun RecordingHeader(isRecording: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = if (isRecording) "Recording..." else "Tap to start",
+            text = if (isRecording) "Listening to you..." else "Ready to listen",
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+            color = if (isRecording) HighlightColor else Color.White,
+            fontWeight = FontWeight.Light
         )
         if (isRecording) {
             Text(
-                text = "Speak clearly into the microphone",
+                text = "Speak naturally about your day",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color.White.copy(alpha = 0.6f)
             )
         }
     }
@@ -170,9 +172,9 @@ fun RecordingButton(isRecording: Boolean, onClick: () -> Unit) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val scale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = if (isRecording) 1.2f else 1f,
+        targetValue = if (isRecording) 1.15f else 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1000, easing = LinearEasing),
+            animation = tween(1200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "pulse_scale"
@@ -182,28 +184,31 @@ fun RecordingButton(isRecording: Boolean, onClick: () -> Unit) {
         if (isRecording) {
             Box(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(140.dp)
                     .scale(scale)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.error.copy(alpha = 0.2f))
+                    .background(HighlightColor.copy(alpha = 0.15f), CircleShape)
+            )
+            Box(
+                modifier = Modifier
+                    .size(110.dp)
+                    .scale(scale * 0.9f)
+                    .background(HighlightColor.copy(alpha = 0.25f), CircleShape)
             )
         }
         
-        Surface(
+        Box(
             modifier = Modifier
-                .size(100.dp)
+                .size(90.dp)
+                .clip(CircleShape)
+                .background(Brush.linearGradient(CloudGradient))
                 .clickable(onClick = onClick),
-            shape = CircleShape,
-            color = if (isRecording) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-            shadowElevation = 8.dp
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = if (isRecording) Icons.Rounded.Stop else Icons.Rounded.Mic,
                 contentDescription = null,
-                modifier = Modifier
-                    .padding(24.dp)
-                    .fillMaxSize(),
-                tint = Color.White
+                modifier = Modifier.size(40.dp),
+                tint = OnAccent
             )
         }
     }
@@ -216,21 +221,19 @@ fun RecordingFeedback(spokenText: String, isRecording: Boolean) {
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically()
     ) {
-        Card(
+        CloudCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = MaterialTheme.shapes.medium,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f)
-            )
+            alpha = 0.2f,
+            elevation = 0.dp
         ) {
             Text(
-                text = spokenText.ifEmpty { "Listening..." },
+                text = spokenText.ifEmpty { "Analyzing your voice..." },
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(20.dp),
+                color = Color.White,
                 textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Medium
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -238,16 +241,16 @@ fun RecordingFeedback(spokenText: String, isRecording: Boolean) {
 
 @Composable
 fun MoodSelectionSection(selectedMood: String, onMoodSelected: (String) -> Unit) {
-    Column(modifier = Modifier.padding(horizontal = 24.dp)) {
+    Column {
         Text(
-            text = "Current Mood",
+            text = "How do you feel?",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+            color = Color.White
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             val moods = listOf(
                 "Happy" to Icons.Rounded.SentimentVerySatisfied,
@@ -257,7 +260,7 @@ fun MoodSelectionSection(selectedMood: String, onMoodSelected: (String) -> Unit)
             )
             
             moods.forEach { (name, icon) ->
-                MoodChip(
+                MoodIcon(
                     name = name,
                     icon = icon,
                     isSelected = selectedMood == name,
@@ -268,14 +271,46 @@ fun MoodSelectionSection(selectedMood: String, onMoodSelected: (String) -> Unit)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MoodChip(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -> Unit) {
-    FilterChip(
-        selected = isSelected,
-        onClick = onClick,
-        label = { Text(name) },
-        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
-        shape = CircleShape
-    )
+fun MoodIcon(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -> Unit) {
+    val moodColor = when (name) {
+        "Happy" -> MoodHappy
+        "Sad" -> MoodSad
+        "Neutral" -> MoodNeutral
+        "Anxious" -> MoodAnxious
+        else -> HighlightColor
+    }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .background(
+                    if (isSelected) moodColor.copy(alpha = 0.2f) else Color.Transparent,
+                    RoundedCornerShape(16.dp)
+                )
+                .border(
+                    width = 1.dp,
+                    color = if (isSelected) moodColor else Color.White.copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(16.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = name,
+                tint = if (isSelected) moodColor else Color.White.copy(alpha = 0.4f),
+                modifier = Modifier.size(28.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            name,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (isSelected) moodColor else Color.White.copy(alpha = 0.4f)
+        )
+    }
 }

@@ -1,9 +1,11 @@
 package com.example.journalapp.ui.screens.entry_detail
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -21,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.data.local.entity.JournalEntry
+import com.example.journalapp.ui.components.*
+import com.example.journalapp.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -33,61 +37,63 @@ fun EntryDetailScreen(
     val entry by viewModel.entry.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Entry Detail", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { showDeleteDialog = true }) {
-                        Icon(Icons.Rounded.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error)
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.Transparent
-                )
-            )
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
-                            MaterialTheme.colorScheme.background
-                        )
+    CloudBackground {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text("Reflection", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { showDeleteDialog = true }) {
+                            Icon(Icons.Rounded.Delete, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.4f))
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = Color.Transparent
                     )
                 )
-                .padding(padding)
-        ) {
-            entry?.let { entry ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
-                ) {
-                    EntryHeader(entry)
+            },
+            containerColor = Color.Transparent
+        ) { padding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                entry?.let { entry ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        EntryHeader(entry)
 
-                    EntryContentCard(entry.content)
+                        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.4f) {
+                            Text(
+                                text = entry.content,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Color.White,
+                                lineHeight = 28.sp
+                            )
+                        }
 
-                    InsightSection(entry)
+                        InsightSection(entry)
 
-                    TagsSection(entry.emotionTags)
+                        TagsSection(entry.emotionTags)
 
-                    SuggestionSection(entry.aiSuggestions)
-                    
-                    Spacer(modifier = Modifier.height(32.dp))
+                        SuggestionSection(entry.aiSuggestions)
+                        
+                        Spacer(modifier = Modifier.height(32.dp))
+                    }
+                } ?: Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = HighlightColor)
                 }
-            } ?: Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
             }
         }
     }
@@ -105,6 +111,14 @@ fun EntryDetailScreen(
 
 @Composable
 fun EntryHeader(entry: JournalEntry) {
+    val moodColor = when (entry.mood) {
+        "Happy" -> MoodHappy
+        "Sad" -> MoodSad
+        "Anxious" -> MoodAnxious
+        "Angry" -> MoodAngry
+        else -> MoodNeutral
+    }
+
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -112,47 +126,31 @@ fun EntryHeader(entry: JournalEntry) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = CircleShape
+                color = moodColor.copy(alpha = 0.2f),
+                shape = CircleShape,
+                border = androidx.compose.foundation.BorderStroke(1.dp, moodColor.copy(alpha = 0.5f))
             ) {
                 Text(
                     text = entry.mood,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = moodColor,
                     fontWeight = FontWeight.Bold
                 )
             }
             Text(
                 text = SimpleDateFormat("h:mm a • MMM d, yyyy", Locale.getDefault()).format(Date(entry.date)),
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color.White.copy(alpha = 0.4f)
             )
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text = entry.title.ifEmpty { "Voice Journal Entry" },
+            text = entry.title.ifEmpty { "Voice Reflection" },
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.ExtraBold,
-            lineHeight = 34.sp
-        )
-    }
-}
-
-@Composable
-fun EntryContentCard(content: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Text(
-            text = content,
-            modifier = Modifier.padding(20.dp),
-            style = MaterialTheme.typography.bodyLarge,
-            lineHeight = 26.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+            color = Color.White,
+            fontWeight = FontWeight.Light,
+            letterSpacing = 1.sp
         )
     }
 }
@@ -163,28 +161,26 @@ fun InsightSection(entry: JournalEntry) {
         Text(
             text = "Emotional Metrics",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 12.dp)
+            color = Color.White,
+            modifier = Modifier.padding(bottom = 16.dp)
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             InsightItem(
                 modifier = Modifier.weight(1f),
-                label = "Stress Level",
+                label = "Stress",
                 value = "${entry.stressLevel}/10",
                 icon = Icons.Rounded.Speed,
-                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.2f),
-                contentColor = MaterialTheme.colorScheme.error
+                accentColor = Color(0xFFE57373)
             )
             InsightItem(
                 modifier = Modifier.weight(1f),
                 label = "Intensity",
                 value = "${entry.moodIntensity}/10",
                 icon = Icons.Rounded.Psychology,
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
-                contentColor = MaterialTheme.colorScheme.secondary
+                accentColor = HighlightColor
             )
         }
     }
@@ -196,22 +192,21 @@ fun InsightItem(
     label: String,
     value: String,
     icon: ImageVector,
-    containerColor: Color,
-    contentColor: Color
+    accentColor: Color
 ) {
-    Surface(
+    CloudCard(
         modifier = modifier,
-        color = containerColor,
-        shape = MaterialTheme.shapes.large
+        alpha = 0.2f,
+        elevation = 0.dp
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(24.dp))
+            Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(24.dp))
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = contentColor)
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = contentColor.copy(alpha = 0.7f))
+            Text(text = value, style = MaterialTheme.typography.titleLarge, color = Color.White)
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.4f))
         }
     }
 }
@@ -222,21 +217,33 @@ fun TagsSection(tags: String) {
     if (tags.isEmpty()) return
     Column {
         Text(
-            text = "Themes Identified",
+            text = "Core Themes",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 12.dp)
+            color = Color.White,
+            modifier = Modifier.padding(bottom = 16.dp)
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             tags.split(",").forEach { tag ->
                 SuggestionChip(
                     onClick = {},
-                    label = { Text(tag.trim(), style = MaterialTheme.typography.labelMedium) },
-                    shape = CircleShape
+                    label = { Text(tag.trim(), color = HighlightColor) },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = SuggestionChipDefaults.suggestionChipColors(
+                        containerColor = HighlightColor.copy(alpha = 0.1f)
+                    ),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                HighlightColor,
+                                HighlightColor.copy(alpha = 0.5f)
+                            )
+                    )
+                    )
                 )
             }
         }
@@ -246,36 +253,31 @@ fun TagsSection(tags: String) {
 @Composable
 fun SuggestionSection(suggestion: String) {
     if (suggestion.isEmpty()) return
-    Card(
+    CloudCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-        )
+        alpha = 0.3f,
+        elevation = 4.dp
     ) {
-        Row(
-            modifier = Modifier.padding(20.dp),
-            verticalAlignment = Alignment.Top
-        ) {
+        Row(verticalAlignment = Alignment.Top) {
             Icon(
                 Icons.Rounded.AutoAwesome,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = HighlightColor,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(
-                    text = "AI Wellness Reflection",
+                    text = "AI Perspective",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = HighlightColor
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = suggestion,
                     style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 22.sp
+                    color = Color.White.copy(alpha = 0.8f),
+                    lineHeight = 24.sp
                 )
             }
         }
@@ -286,21 +288,19 @@ fun SuggestionSection(suggestion: String) {
 fun DeleteConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Entry") },
-        text = { Text("This story will be removed permanently. Are you sure?") },
+        title = { Text("Delete Reflection", color = Color.White) },
+        text = { Text("This entry will be permanently removed from your journey.", color = Color.White.copy(alpha = 0.7f)) },
         confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-            ) {
-                Text("Delete")
+            TextButton(onClick = onConfirm) {
+                Text("Delete", color = Color(0xFFE57373))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Cancel", color = HighlightColor)
             }
         },
-        shape = MaterialTheme.shapes.large
+        containerColor = SurfaceDark,
+        shape = RoundedCornerShape(20.dp)
     )
 }

@@ -2,10 +2,12 @@ package com.example.journalapp.data.remote.ai
 
 import com.example.journalapp.BuildConfig
 import com.google.ai.client.generativeai.GenerativeModel
+import com.google.ai.client.generativeai.type.RequestOptions
 import com.google.ai.client.generativeai.type.content
 import com.google.ai.client.generativeai.type.generationConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,7 +21,11 @@ class GeminiService @Inject constructor() {
             apiKey = BuildConfig.GEMINI_API_KEY,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
-            }
+            },
+            systemInstruction = content {
+                text("You are a helpful assistant that analyzes journal entries. You always respond with valid JSON objects matching the requested schema.")
+            },
+            requestOptions = RequestOptions(apiVersion = "v1")
         )
     }
 
@@ -69,11 +75,16 @@ class GeminiService @Inject constructor() {
                     }
                 }
             )
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            val errorMessage = when {
+                e is SerializationException -> "API response format error: ${e.message}"
+                e.message?.contains("MissingFieldException") == true -> "AI service temporarily unavailable (Parsing Error)"
+                else -> e.message ?: "Unknown error"
+            }
             SentimentResult(
                 mood = "Error",
                 stressLevel = 0,
-                suggestions = listOf("Failed to analyze sentiment: ${e.message}"),
+                suggestions = listOf("Failed to analyze sentiment: $errorMessage"),
                 tags = emptyList()
             )
         }

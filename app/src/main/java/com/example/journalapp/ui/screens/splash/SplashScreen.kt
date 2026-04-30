@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -15,12 +14,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.journalapp.ui.theme.GradientPrimary
+import com.example.journalapp.ui.components.CloudBackground
+import com.example.journalapp.ui.theme.HighlightColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -29,9 +28,9 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val scale by infiniteTransition.animateFloat(
         initialValue = 1f,
-        targetValue = 1.1f,
+        targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1000),
+            animation = tween(1500, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "scale"
@@ -39,25 +38,17 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
 
     LaunchedEffect(key1 = true) {
         startAnimation = true
-        delay(2000)
+        delay(2500)
         onSplashFinished()
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = GradientPrimary
-                )
-            ),
-        contentAlignment = Alignment.Center
-    ) {
+    CloudBackground {
         AnimatedVisibility(
             visible = startAnimation,
-            enter = fadeIn(animationSpec = tween(1000)) + scaleIn(animationSpec = tween(1000))
+            enter = fadeIn(animationSpec = tween(1200)) + scaleIn(animationSpec = tween(1200))
         ) {
             Column(
+                modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -65,23 +56,25 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
                     imageVector = Icons.Rounded.AutoAwesome,
                     contentDescription = "Logo",
                     modifier = Modifier
-                        .size(120.dp)
+                        .size(140.dp)
                         .scale(scale),
-                    tint = Color.White
+                    tint = HighlightColor
                 )
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(32.dp))
                 Text(
                     text = "Moody Journal",
                     style = MaterialTheme.typography.displayLarge.copy(
                         color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp
+                        fontWeight = FontWeight.Light,
+                        letterSpacing = 4.sp
                     )
                 )
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Your Voice, Your Emotions",
+                    text = "Your Emotions, Cloud-Simplified",
                     style = MaterialTheme.typography.bodyLarge.copy(
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = Color.White.copy(alpha = 0.6f),
+                        letterSpacing = 1.sp
                     )
                 )
             }

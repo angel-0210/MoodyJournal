@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -21,6 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.journalapp.ui.components.*
+import com.example.journalapp.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,100 +47,112 @@ fun SettingsScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Settings", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(scrollState)
-        ) {
-            ProfileSection(name = userName, email = userEmail)
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            SettingsGroup(title = "Security") {
-                SettingsItem(
-                    title = "Biometric Lock",
-                    subtitle = "Secure your journal with fingerprint",
-                    icon = Icons.Rounded.Fingerprint,
-                    trailing = {
-                        Switch(
-                            checked = isBiometricEnabled,
-                            onCheckedChange = viewModel::toggleBiometric
-                        )
-                    }
+    CloudBackground {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text("Settings", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = Color.Transparent
+                    )
                 )
-            }
-            
-            SettingsGroup(title = "Notifications") {
-                var showTimePicker by remember { mutableStateOf(false) }
+            },
+            containerColor = Color.Transparent
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(scrollState)
+            ) {
+                ProfileSection(name = userName, email = userEmail)
                 
-                SettingsItem(
-                    title = "Daily Reminder",
-                    subtitle = "Current time: $reminderTime",
-                    icon = Icons.Rounded.Notifications,
-                    onClick = { showTimePicker = true }
-                )
+                Spacer(modifier = Modifier.height(32.dp))
                 
-                if (showTimePicker) {
-                    TimePickerOverlay(
-                        reminderTime = reminderTime,
-                        onTimeSelected = { newTime ->
-                            viewModel.updateReminderTime(newTime)
-                            showTimePicker = false
-                        },
-                        onDismiss = { showTimePicker = false }
+                SettingsGroup(title = "Security") {
+                    SettingsItem(
+                        title = "Biometric Lock",
+                        subtitle = "Fingerprint authentication",
+                        icon = Icons.Rounded.Fingerprint,
+                        trailing = {
+                            Switch(
+                                checked = isBiometricEnabled,
+                                onCheckedChange = viewModel::toggleBiometric,
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = HighlightColor,
+                                    checkedTrackColor = HighlightColor.copy(alpha = 0.4f),
+                                    uncheckedThumbColor = Color.White.copy(alpha = 0.4f),
+                                    uncheckedTrackColor = Color.White.copy(alpha = 0.1f)
+                                )
+                            )
+                        }
                     )
                 }
-            }
-            
-            SettingsGroup(title = "Data & Backup") {
-                SettingsItem(
-                    title = "Export to CSV",
-                    subtitle = "Share your journal entries as a file",
-                    icon = Icons.Rounded.Share,
-                    onClick = {
-                        viewModel.exportToCSV { file ->
-                            if (file != null) {
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.provider",
-                                    file
-                                )
-                                val intent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/csv"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                
+                SettingsGroup(title = "System") {
+                    var showTimePicker by remember { mutableStateOf(false) }
+                    
+                    SettingsItem(
+                        title = "Daily Reminder",
+                        subtitle = "Alert set for $reminderTime",
+                        icon = Icons.Rounded.Notifications,
+                        onClick = { showTimePicker = true }
+                    )
+                    
+                    if (showTimePicker) {
+                        TimePickerOverlay(
+                            reminderTime = reminderTime,
+                            onTimeSelected = { newTime ->
+                                viewModel.updateReminderTime(newTime)
+                                showTimePicker = false
+                            },
+                            onDismiss = { showTimePicker = false }
+                        )
+                    }
+                }
+                
+                SettingsGroup(title = "Data Management") {
+                    SettingsItem(
+                        title = "Export CSV",
+                        subtitle = "Download your journey history",
+                        icon = Icons.Rounded.Share,
+                        onClick = {
+                            viewModel.exportToCSV { file ->
+                                if (file != null) {
+                                    val uri = FileProvider.getUriForFile(
+                                        context,
+                                        "${context.packageName}.provider",
+                                        file
+                                    )
+                                    val intent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/csv"
+                                        putExtra(Intent.EXTRA_STREAM, uri)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    context.startActivity(Intent.createChooser(intent, "Export Journal"))
                                 }
-                                context.startActivity(Intent.createChooser(intent, "Export Journal"))
                             }
                         }
-                    }
-                )
+                    )
+                }
+                
+                SettingsGroup(title = "Account") {
+                    SettingsItem(
+                        title = "Logout",
+                        subtitle = "Sign out from session",
+                        icon = Icons.Rounded.Logout,
+                        onClick = { viewModel.logout() },
+                        tint = Color(0xFFE57373)
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(40.dp))
             }
-            
-            SettingsGroup(title = "Account") {
-                SettingsItem(
-                    title = "Logout",
-                    subtitle = "Sign out from your account",
-                    icon = Icons.Rounded.Logout,
-                    onClick = { viewModel.logout() },
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(40.dp))
         }
     }
 }
@@ -154,41 +169,42 @@ fun ProfileSection(name: String, email: String) {
             modifier = Modifier
                 .size(100.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+                .background(HighlightColor.copy(alpha = 0.1f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Rounded.Person,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                tint = HighlightColor
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             name,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            color = Color.White
         )
         Text(
             email,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Color.White.copy(alpha = 0.4f)
         )
     }
 }
 
 @Composable
 fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier = Modifier.padding(bottom = 24.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+            color = HighlightColor,
+            modifier = Modifier.padding(start = 12.dp, bottom = 12.dp)
         )
-        content()
+        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.3f, elevation = 2.dp) {
+            content()
+        }
     }
 }
 
@@ -199,7 +215,7 @@ fun SettingsItem(
     icon: ImageVector,
     trailing: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    tint: Color = MaterialTheme.colorScheme.primary
+    tint: Color = HighlightColor
 ) {
     Surface(
         onClick = onClick ?: {},
@@ -209,22 +225,22 @@ fun SettingsItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 12.dp),
+                .padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(MaterialTheme.shapes.medium)
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(tint.copy(alpha = 0.1f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(title, style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.4f))
             }
             trailing?.invoke()
         }
@@ -251,16 +267,26 @@ fun TimePickerOverlay(
             TextButton(onClick = {
                 onTimeSelected(String.format("%02d:%02d", timePickerState.hour, timePickerState.minute))
             }) {
-                Text("OK")
+                Text("OK", color = HighlightColor)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Cancel", color = Color.White.copy(alpha = 0.6f))
             }
         },
+        containerColor = SurfaceDark,
+        shape = RoundedCornerShape(20.dp),
         text = {
-            TimePicker(state = timePickerState)
+            TimePicker(
+                state = timePickerState,
+                colors = TimePickerDefaults.colors(
+                    clockDialColor = SurfaceDark.copy(alpha = 0.8f),
+                    selectorColor = HighlightColor,
+                    periodSelectorSelectedContainerColor = HighlightColor.copy(alpha = 0.2f),
+                    timeSelectorSelectedContainerColor = HighlightColor.copy(alpha = 0.2f)
+                )
+            )
         }
     )
 }

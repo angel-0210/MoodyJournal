@@ -15,9 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.journalapp.ui.components.*
 import com.example.journalapp.ui.screens.home.HomeViewModel
 import com.example.journalapp.ui.screens.home.JournalEntryCard
+import com.example.journalapp.ui.theme.HighlightColor
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -36,52 +39,58 @@ fun HistoryScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Journal History", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { /* Search */ }) {
-                        Icon(Icons.Rounded.Search, contentDescription = "Search")
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        if (entries.isEmpty()) {
-            EmptyHistoryState(padding)
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                groupedEntries.forEach { (month, entriesInMonth) ->
-                    stickyHeader {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            color = MaterialTheme.colorScheme.background
-                        ) {
-                            Text(
-                                text = month,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
+    CloudBackground {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text("History", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
                         }
-                    }
-                    items(entriesInMonth) { entry ->
-                        JournalEntryCard(entry = entry, onClick = { onEntryClick(entry.id) })
+                    },
+                    actions = {
+                        IconButton(onClick = { /* Search */ }) {
+                            Icon(Icons.Rounded.Search, contentDescription = "Search", tint = HighlightColor)
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = Color.Transparent
+                    )
+                )
+            },
+            containerColor = Color.Transparent
+        ) { padding ->
+            if (entries.isEmpty()) {
+                EmptyHistoryState(padding)
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentPadding = PaddingValues(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    groupedEntries.forEach { (month, entriesInMonth) ->
+                        stickyHeader {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color.Transparent)
+                                    .padding(vertical = 8.dp)
+                            ) {
+                                Text(
+                                    text = month,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = HighlightColor,
+                                    letterSpacing = 2.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        items(entriesInMonth) { entry ->
+                            JournalEntryCard(entry = entry, onClick = { onEntryClick(entry.id) })
+                        }
                     }
                 }
             }
@@ -99,9 +108,9 @@ fun EmptyHistoryState(padding: PaddingValues) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "No entries yet",
+                "No reflections yet",
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color.White.copy(alpha = 0.4f)
             )
         }
     }

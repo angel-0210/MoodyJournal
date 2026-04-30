@@ -2,6 +2,7 @@ package com.example.journalapp.ui.screens.home
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -19,7 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.data.local.entity.JournalEntry
-import com.example.journalapp.ui.theme.MoodHappy
+import com.example.journalapp.ui.components.*
+import com.example.journalapp.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -36,62 +38,55 @@ fun HomeScreen(
 ) {
     val homeState by viewModel.homeState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        "Moody Journal",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.sp
-                    )
-                },
-                actions = {
-                    IconButton(onClick = onNavigateToCalendar) {
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = "Calendar", modifier = Modifier.size(28.dp))
-                    }
-                    IconButton(onClick = onNavigateToAnalytics) {
-                        Icon(Icons.Rounded.TrendingUp, contentDescription = "Analytics", modifier = Modifier.size(28.dp))
-                    }
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Settings", modifier = Modifier.size(28.dp))
-                    }
-                },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.Transparent
-                )
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddEntry,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                shape = CircleShape,
-                modifier = Modifier.size(64.dp)
-            ) {
-                Icon(Icons.Rounded.Mic, contentDescription = "Add Entry", modifier = Modifier.size(32.dp))
-            }
-        }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.05f),
-                            MaterialTheme.colorScheme.background
+    CloudBackground {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Text(
+                            "Journal",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color.White,
+                            letterSpacing = 2.sp
                         )
+                    },
+                    actions = {
+                        IconButton(onClick = onNavigateToCalendar) {
+                            Icon(Icons.Rounded.CalendarMonth, contentDescription = "Calendar", tint = HighlightColor)
+                        }
+                        IconButton(onClick = onNavigateToAnalytics) {
+                            Icon(Icons.Rounded.TrendingUp, contentDescription = "Analytics", tint = HighlightColor)
+                        }
+                        IconButton(onClick = onNavigateToSettings) {
+                            Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = HighlightColor)
+                        }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = Color.Transparent
                     )
                 )
-                .padding(padding)
-        ) {
+            },
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = onAddEntry,
+                    containerColor = Color.Transparent,
+                    contentColor = OnAccent,
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp),
+                    modifier = Modifier
+                        .size(72.dp)
+                        .background(Brush.linearGradient(CloudGradient), CircleShape)
+                ) {
+                    Icon(Icons.Rounded.Mic, contentDescription = "Add Entry", modifier = Modifier.size(36.dp))
+                }
+            },
+            containerColor = Color.Transparent
+        ) { padding ->
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentPadding = PaddingValues(24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 item {
                     WelcomeHeader(userName = homeState.userName)
@@ -105,19 +100,18 @@ fun HomeScreen(
                 }
 
                 item {
-                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "Recent Stories",
+                            "Recent Reflections",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            color = Color.White
                         )
                         TextButton(onClick = onNavigateToHistory) {
-                            Text("See All")
+                            Text("See All", color = HighlightColor)
                         }
                     }
                 }
@@ -142,12 +136,13 @@ fun WelcomeHeader(userName: String) {
         Text(
             text = "Hello, $userName",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            color = Color.White,
+            fontWeight = FontWeight.Light
         )
         Text(
-            text = "How are you feeling today?",
+            text = "Your emotional space is ready.",
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Color.White.copy(alpha = 0.6f)
         )
     }
 }
@@ -156,52 +151,48 @@ fun WelcomeHeader(userName: String) {
 fun DailyMoodSummary(dominantMood: String, todayEntryCount: Int) {
     val (moodIcon, moodColor) = when (dominantMood) {
         "Happy" -> Icons.Rounded.SentimentVerySatisfied to MoodHappy
-        "Sad" -> Icons.Rounded.SentimentVeryDissatisfied to com.example.journalapp.ui.theme.MoodSad
-        "Anxious" -> Icons.Rounded.SentimentDissatisfied to com.example.journalapp.ui.theme.MoodAnxious
-        "Angry" -> Icons.Rounded.SentimentDissatisfied to com.example.journalapp.ui.theme.MoodAngry
-        else -> Icons.Rounded.SentimentNeutral to com.example.journalapp.ui.theme.MoodNeutral
+        "Sad" -> Icons.Rounded.SentimentVeryDissatisfied to MoodSad
+        "Anxious" -> Icons.Rounded.SentimentDissatisfied to MoodAnxious
+        "Angry" -> Icons.Rounded.SentimentDissatisfied to MoodAngry
+        else -> Icons.Rounded.SentimentNeutral to MoodNeutral
     }
 
-    Card(
+    CloudCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-        )
+        elevation = 12.dp
     ) {
         Row(
-            modifier = Modifier
-                .padding(20.dp)
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
-                modifier = Modifier.size(56.dp),
-                shape = CircleShape,
-                color = moodColor.copy(alpha = 0.2f)
+            Box(
+                modifier = Modifier
+                    .size(64.dp)
+                    .background(moodColor.copy(alpha = 0.1f), CircleShape),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     moodIcon,
                     contentDescription = null,
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.size(32.dp),
                     tint = moodColor
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(20.dp))
             Column {
                 Text(
                     "Mostly $dominantMood",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    color = Color.White
                 )
                 Text(
                     if (todayEntryCount > 0) {
-                        "You've recorded $todayEntryCount entr${if (todayEntryCount == 1) "y" else "ies"} today"
+                        "Recorded $todayEntryCount time${if (todayEntryCount == 1) "" else "s"} today"
                     } else {
-                        "No entries yet today"
+                        "No reflections shared yet"
                     },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.6f)
                 )
             }
         }
@@ -213,87 +204,93 @@ fun EmptyHomeState() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 40.dp),
+            .padding(vertical = 60.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
             Icons.Rounded.AutoAwesome,
             contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+            modifier = Modifier.size(100.dp),
+            tint = Color.White.copy(alpha = 0.1f)
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
         Text(
             "Quiet day so far...",
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Color.White.copy(alpha = 0.4f)
         )
         Text(
-            "Record your thoughts to see your mood flow",
+            "Tap the mic to share your thoughts.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            color = Color.White.copy(alpha = 0.3f)
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JournalEntryCard(entry: JournalEntry, onClick: () -> Unit) {
     val dateStr = remember(entry.date) {
         SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(entry.date))
     }
 
-    Card(
+    val moodColor = when (entry.mood) {
+        "Happy" -> MoodHappy
+        "Sad" -> MoodSad
+        "Anxious" -> MoodAnxious
+        "Angry" -> MoodAngry
+        else -> MoodNeutral
+    }
+
+    CloudCard(
         modifier = Modifier.fillMaxWidth(),
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        )
+        elevation = 4.dp,
+        alpha = 0.5f
     ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.clickable(onClick = onClick)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(moodColor, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = entry.mood,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = moodColor
+                        )
+                        Text(
+                            text = "  \u2022  $dateStr",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.4f)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = entry.mood,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
+                        text = entry.title.ifEmpty { "Voice Journal Entry" },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "\u2022 $dateStr",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = entry.content,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        color = Color.White.copy(alpha = 0.6f)
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = entry.title.ifEmpty { "Voice Journal Entry" },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = entry.content,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(
+                    Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.3f)
                 )
             }
-            Icon(
-                Icons.Rounded.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-            )
         }
     }
 }
