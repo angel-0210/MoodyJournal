@@ -17,6 +17,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.json.Json
 import javax.inject.Singleton
 
 val MIGRATION_2_3 = object : Migration(2, 3) {
@@ -64,5 +65,14 @@ object AppModule {
     @Singleton
     fun provideJournalRepository(dao: JournalDao, geminiService: GeminiService): JournalRepository {
         return JournalRepositoryImpl(dao, geminiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideJson(): Json {
+        return Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
     }
 }

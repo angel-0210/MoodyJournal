@@ -3,6 +3,7 @@ package com.example.journalapp.ui.screens.calendar
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -138,6 +139,7 @@ fun CalendarScreen(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun <T : SelectionState> MoodDay(
     dayState: DayState<T>,
@@ -145,8 +147,10 @@ fun <T : SelectionState> MoodDay(
 ) {
     val date = dayState.date
     val isSelected = dayState.selectionState.isDateSelected(date)
+    val isToday = date == LocalDate.now()
+    
     val entriesForDay = entries.filter { 
-        val entryDate = LocalDate.ofInstant(Date(it.date).toInstant(), ZoneId.systemDefault())
+        val entryDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(it.date), ZoneId.systemDefault())
         entryDate == date
     }
 
@@ -161,9 +165,18 @@ fun <T : SelectionState> MoodDay(
     Box(
         modifier = Modifier
             .aspectRatio(1f)
-            .padding(4.dp)
+            .padding(2.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(if (isSelected) HighlightColor.copy(alpha = 0.2f) else Color.Transparent),
+            .background(
+                when {
+                    isSelected -> HighlightColor.copy(alpha = 0.3f)
+                    isToday -> Color.White.copy(alpha = 0.1f)
+                    else -> Color.Transparent
+                }
+            )
+            .clickable {
+                dayState.selectionState.onDateSelected(date)
+            },
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

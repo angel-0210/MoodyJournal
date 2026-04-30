@@ -5,19 +5,23 @@ import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.RequestOptions
 import com.google.ai.client.generativeai.type.content
 import com.google.ai.client.generativeai.type.generationConfig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class GeminiService @Inject constructor() {
+class GeminiService @Inject constructor(
+    private val json: Json
+) {
 
     private val generativeModel by lazy {
         GenerativeModel(
-            modelName = "gemini-1.5-flash",
+            modelName = "gemini-3-flash-preview",
             apiKey = BuildConfig.GEMINI_API_KEY,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
@@ -25,7 +29,7 @@ class GeminiService @Inject constructor() {
             systemInstruction = content {
                 text("You are a helpful assistant that analyzes journal entries. You always respond with valid JSON objects matching the requested schema.")
             },
-            requestOptions = RequestOptions(apiVersion = "v1")
+            requestOptions = RequestOptions(apiVersion = "v1beta")
         )
     }
 
@@ -42,58 +46,70 @@ class GeminiService @Inject constructor() {
         val prompt = """
             Analyze the following journal entry for sentiment and emotional tone.
             Return a JSON object with the following fields:
-            - mood (String: "Happy", "Sad", "Anxious", "Neutral", "Angry", "Excited")
+            - mood (String: "Happy", "Sad", "Anxious", "Neutral", "Angry")
             - stressLevel (Integer from 1 to 10)
             - suggestions (List of strings with 2-3 wellness suggestions)
             - tags (List of strings representing key emotions or topics)
 
             Journal Entry:
-            "$text"
+            START_ENTRY
+            $text
+            END_ENTRY
         """.trimIndent()
 
         try {
             val response = generativeModel.generateContent(prompt)
             val jsonResponse = response.text ?: "{}"
-            val jsonObject = JSONObject(jsonResponse)
-
-            val aiMood = jsonObject.optString("mood", "Neutral")
-            val validMoods = listOf("Happy", "Sad", "Anxious", "Neutral", "Angry", "Excited")
-
-            SentimentResult(
-                mood = if (aiMood in validMoods) aiMood else "Neutral",
-                stressLevel = jsonObject.optInt("stressLevel", 5).coerceIn(1, 10),
-                suggestions = mutableListOf<String>().apply {
-                    val arr = jsonObject.optJSONArray("suggestions")
-                    if (arr != null) {
-                        for (i in 0 until arr.length()) add(arr.getString(i))
-                    }
-                },
-                tags = mutableListOf<String>().apply {
-                    val arr = jsonObject.optJSONArray("tags")
-                    if (arr != null) {
-                        for (i in 0 until arr.length()) add(arr.getString(i))
-                    }
+            
+            // Robust JSON extraction
+            val cleanedJson = when {
+                jsonResponse.contains("```json") -> {
+                    jsonResponse.substringAfter("```json").substringBeforeLast("```").trim()
                 }
+                jsonResponse.contains("```") -> {
+                    jsonResponse.substringAfter("```").substringBeforeLast("```").trim()
+                }
+                jsonResponse.contains("{") && jsonResponse.contains("}") -> {
+                    jsonResponse.substring(jsonResponse.indexOf("{"), jsonResponse.lastIndexOf("}") + 1).trim()
+                }
+                else -> jsonResponse.trim()
+            }
+
+            val result = if (cleanedJson.isBlank()) SentimentResult() else {
+                json.decodeFromString<SentimentResult>(cleanedJson)
+            }
+            
+            val validMoods = listOf("Happy", "Sad", "Anxious", "Neutral", "Angry")
+            val normalizedMood = result.mood.trim().replaceFirstChar { it.uppercase() }
+            
+            result.copy(
+                mood = if (normalizedMood in validMoods) normalizedMood else "Neutral",
+                stressLevel = result.stressLevel.coerceIn(1, 10)
             )
         } catch (e: Throwable) {
-            val errorMessage = when {
-                e is SerializationException -> "API response format error: ${e.message}"
-                e.message?.contains("MissingFieldException") == true -> "AI service temporarily unavailable (Parsing Error)"
-                else -> e.message ?: "Unknown error"
+            if (e is CancellationException) throw e
+            
+            val friendlyError = when {
+                e.message?.contains("NOT_FOUND") == true || e.message?.contains("404") == true -> 
+                    "AI service configuration error (Model not found). Your entry is saved."
+                e is SerializationException || e.message?.contains("MissingFieldException") == true -> 
+                    "AI service temporarily unavailable (Parsing Error). Your entry is saved."
+                else -> "AI analysis is currently unavailable. Your entry is saved."
             }
             SentimentResult(
                 mood = "Error",
                 stressLevel = 0,
-                suggestions = listOf("Failed to analyze sentiment: $errorMessage"),
+                suggestions = listOf(friendlyError),
                 tags = emptyList()
             )
         }
     }
 }
 
+@Serializable
 data class SentimentResult(
-    val mood: String,
-    val stressLevel: Int,
-    val suggestions: List<String>,
-    val tags: List<String>
+    val mood: String = "Neutral",
+    val stressLevel: Int = 5,
+    val suggestions: List<String> = emptyList(),
+    val tags: List<String> = emptyList()
 )
