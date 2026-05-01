@@ -2,31 +2,37 @@ package com.example.journalapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Cloudmorphism Color Palette
-val BackgroundDark = Color(0xFF1A1A1B)
-val SurfaceDark = Color(0xFF333F44)
-val AccentColor = Color(0xFF37AA9C)
-val HighlightColor = Color(0xFF94F3E4)
+// Premium Calm Palette
+val DeepMidnight = Color(0xFF0F172A) // Deep blue-black
+val SoftSlate = Color(0xFF1E293B)    // Slate for surfaces
+val GlassWhite = Color(0x1AFFFFFF)   // Very transparent white
+val GlassBorder = Color(0x33FFFFFF)  // Subtle border for glass effects
+
+// Accent Colors
+val EtherealBlue = Color(0xFF38BDF8) // Bright, calming blue
+val SoftLavender = Color(0xFFC084FC) // Gentle purple
+val MintGlow = Color(0xFF4ADE80)    // Fresh green
 
 // Functional Colors
-val OnBackground = Color(0xFFFFFFFF)
-val OnSurface = Color(0xFFE0E0E0)
-val OnAccent = Color(0xFF1A1A1B)
+val OnBackground = Color(0xFFF8FAFC)
+val OnSurface = Color(0xFFE2E8F0)
+val OnAccent = Color(0xFF0F172A)
 
 // Transparency variants for glass/cloud effects
-val SurfaceAlpha80 = SurfaceDark.copy(alpha = 0.8f)
-val SurfaceAlpha60 = SurfaceDark.copy(alpha = 0.6f)
-val AccentAlpha20 = AccentColor.copy(alpha = 0.2f)
-val HighlightAlpha40 = HighlightColor.copy(alpha = 0.4f)
+val SurfaceAlpha80 = SoftSlate.copy(alpha = 0.8f)
+val SurfaceAlpha60 = SoftSlate.copy(alpha = 0.6f)
+val AccentAlpha20 = EtherealBlue.copy(alpha = 0.2f)
+val HighlightAlpha40 = SoftLavender.copy(alpha = 0.4f)
 
-// Emotion Colors (Adjusted for the new theme)
-val MoodHappy = Color(0xFF94F3E4) // Using highlight for positive
-val MoodSad = Color(0xFF607D8B)
-val MoodAngry = Color(0xFFE57373)
-val MoodNeutral = Color(0xFF37AA9C) // Using accent for neutral
-val MoodAnxious = Color(0xFF9575CD)
+// Emotion Colors (Redefined for calm aesthetics)
+val MoodHappy = Color(0xFFFACC15) // Warm Yellow
+val MoodSad = Color(0xFF60A5FA)   // Calming Blue
+val MoodAngry = Color(0xFFF87171) // Soft Red
+val MoodNeutral = Color(0xFF94A3B8) // Neutral Slate
+val MoodAnxious = Color(0xFFA78BFA) // Gentle Lavender
 
 // Gradients
-val CloudGradient = listOf(AccentColor, HighlightColor)
-val BackgroundGradient = listOf(BackgroundDark, Color(0xFF2C2C2E))
-val SurfaceGradient = listOf(SurfaceDark, Color(0xFF3E4A50))
+val CloudGradient = listOf(EtherealBlue, SoftLavender)
+val BackgroundGradient = listOf(DeepMidnight, Color(0xFF1E1E2E))
+val SurfaceGradient = listOf(SoftSlate, Color(0xFF334155))
+val AccentGlowGradient = listOf(EtherealBlue.copy(alpha = 0.3f), Color.Transparent)

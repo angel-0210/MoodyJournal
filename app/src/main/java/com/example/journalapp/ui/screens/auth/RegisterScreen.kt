@@ -1,8 +1,10 @@
 package com.example.journalapp.ui.screens.auth
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -10,15 +12,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.journalapp.ui.components.*
-import com.example.journalapp.ui.theme.HighlightColor
+import com.example.journalapp.ui.theme.MoodAngry
 
 @Composable
 fun RegisterScreen(
@@ -34,10 +37,10 @@ fun RegisterScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(vertical = 48.dp)
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            contentPadding = PaddingValues(vertical = 40.dp)
         ) {
             item {
                 Row(
@@ -45,43 +48,54 @@ fun RegisterScreen(
                     horizontalArrangement = Arrangement.Start
                 ) {
                     IconButton(onClick = onBackToLogin) {
-                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                     }
                 }
             }
 
             item {
-                Icon(
-                    imageVector = Icons.Rounded.AppRegistration,
-                    contentDescription = null,
-                    modifier = Modifier.size(80.dp),
-                    tint = HighlightColor
-                )
+                Box(
+                    modifier = Modifier
+                        .size(90.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PersonAdd,
+                        contentDescription = null,
+                        modifier = Modifier.size(45.dp),
+                        tint = MaterialTheme.colorScheme.primaryContainer
+                    )
+                }
                 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(24.dp))
                 
                 Text(
-                    text = "Create Account",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color.White
+                    text = "Begin Your Journey",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Light,
+                    textAlign = TextAlign.Center
                 )
                 
                 Text(
-                    text = "Start your emotional tracking journey",
+                    text = "Create an account to start your story",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                    textAlign = TextAlign.Center
                 )
-                
-                Spacer(modifier = Modifier.height(16.dp))
             }
             
             item {
-                CloudCard(modifier = Modifier.fillMaxWidth()) {
+                CloudCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    alpha = 0.1f
+                ) {
                     CloudTextField(
                         value = uiState.name,
                         onValueChange = viewModel::onNameChange,
                         label = "Full Name",
-                        trailingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, tint = HighlightColor) }
+                        trailingIcon = { Icon(Icons.Rounded.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)) }
                     )
                     
                     Spacer(modifier = Modifier.height(16.dp))
@@ -90,7 +104,7 @@ fun RegisterScreen(
                         value = uiState.email,
                         onValueChange = viewModel::onEmailChange,
                         label = "Email Address",
-                        trailingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = HighlightColor) }
+                        trailingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)) }
                     )
                     
                     Spacer(modifier = Modifier.height(16.dp))
@@ -105,7 +119,7 @@ fun RegisterScreen(
                                 Icon(
                                     if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                     contentDescription = null,
-                                    tint = HighlightColor
+                                    tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
                                 )
                             }
                         }
@@ -118,22 +132,17 @@ fun RegisterScreen(
                             else -> 1.0f
                         }
                         val color = when {
-                            uiState.password.length < 6 -> MaterialTheme.colorScheme.error
-                            uiState.password.length < 10 -> HighlightColor
-                            else -> HighlightColor
+                            uiState.password.length < 6 -> MoodAngry
+                            uiState.password.length < 10 -> MaterialTheme.colorScheme.primaryContainer
+                            else -> MaterialTheme.colorScheme.primary
                         }
                         
-                        Column(modifier = Modifier.padding(top = 8.dp)) {
+                        Column(modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) {
                             LinearProgressIndicator(
                                 progress = { strength },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().clip(CircleShape),
                                 color = color,
-                                trackColor = color.copy(alpha = 0.2f),
-                            )
-                            Text(
-                                text = if (uiState.password.length < 6) "Weak" else if (uiState.password.length < 10) "Good" else "Strong",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = color
+                                trackColor = color.copy(alpha = 0.1f),
                             )
                         }
                     }
@@ -145,27 +154,27 @@ fun RegisterScreen(
                         onValueChange = { confirmPassword = it },
                         label = "Confirm Password",
                         visualTransformation = PasswordVisualTransformation(),
-                        trailingIcon = { Icon(Icons.Rounded.LockClock, contentDescription = null, tint = HighlightColor) }
+                        trailingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)) }
                     )
                     
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(32.dp))
                     
                     uiState.error?.let { error ->
                         Text(
                             text = error,
-                            color = MaterialTheme.colorScheme.error,
+                            color = MoodAngry,
                             style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier.padding(vertical = 4.dp)
+                            modifier = Modifier.padding(bottom = 12.dp)
                         )
                     }
 
                     if (uiState.isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = HighlightColor)
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = MaterialTheme.colorScheme.primary)
                     } else {
                         CloudButton(
                             onClick = { viewModel.register(confirmPassword, onRegisterClick) },
                             modifier = Modifier.fillMaxWidth(),
-                            text = "Register"
+                            text = "Join the Journey"
                         )
                     }
                 }
@@ -176,9 +185,9 @@ fun RegisterScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(bottom = 24.dp)
                 ) {
-                    Text("Already have an account?", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
+                    Text("Part of the community?", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                     TextButton(onClick = onBackToLogin) {
-                        Text("Login", fontWeight = FontWeight.Bold, color = HighlightColor)
+                        Text("Sign In", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

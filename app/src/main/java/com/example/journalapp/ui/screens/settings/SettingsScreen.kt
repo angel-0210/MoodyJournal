@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -51,10 +52,10 @@ fun SettingsScreen(
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Settings", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    title = { Text("Settings", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Light) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -84,10 +85,10 @@ fun SettingsScreen(
                                 checked = isBiometricEnabled,
                                 onCheckedChange = viewModel::toggleBiometric,
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = HighlightColor,
-                                    checkedTrackColor = HighlightColor.copy(alpha = 0.4f),
-                                    uncheckedThumbColor = Color.White.copy(alpha = 0.4f),
-                                    uncheckedTrackColor = Color.White.copy(alpha = 0.1f)
+                                    checkedThumbColor = MaterialTheme.colorScheme.primary,
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                                    uncheckedThumbColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
+                                    uncheckedTrackColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
                                 )
                             )
                         }
@@ -145,9 +146,9 @@ fun SettingsScreen(
                     SettingsItem(
                         title = "Logout",
                         subtitle = "Sign out from session",
-                        icon = Icons.Rounded.Logout,
+                        icon = Icons.AutoMirrored.Rounded.Logout,
                         onClick = { viewModel.logout() },
-                        tint = Color(0xFFE57373)
+                        tint = MoodAngry
                     )
                 }
                 
@@ -169,26 +170,26 @@ fun ProfileSection(name: String, email: String) {
             modifier = Modifier
                 .size(100.dp)
                 .clip(CircleShape)
-                .background(HighlightColor.copy(alpha = 0.1f)),
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Rounded.Person,
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
-                tint = HighlightColor
+                tint = MaterialTheme.colorScheme.outline
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             name,
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onBackground
         )
         Text(
             email,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.4f)
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
         )
     }
 }
@@ -199,10 +200,11 @@ fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
         Text(
             text = title,
             style = MaterialTheme.typography.labelLarge,
-            color = HighlightColor,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 12.dp, bottom = 12.dp)
         )
-        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.3f, elevation = 2.dp) {
+        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.05f, elevation = 0.dp) {
             content()
         }
     }
@@ -215,7 +217,7 @@ fun SettingsItem(
     icon: ImageVector,
     trailing: @Composable (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
-    tint: Color = HighlightColor
+    tint: Color = MaterialTheme.colorScheme.primary
 ) {
     Surface(
         onClick = onClick ?: {},
@@ -239,8 +241,8 @@ fun SettingsItem(
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, color = Color.White)
-                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.4f))
+                Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f))
             }
             trailing?.invoke()
         }
@@ -267,24 +269,24 @@ fun TimePickerOverlay(
             TextButton(onClick = {
                 onTimeSelected(String.format("%02d:%02d", timePickerState.hour, timePickerState.minute))
             }) {
-                Text("OK", color = HighlightColor)
+                Text("OK", color = MaterialTheme.colorScheme.primary)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = Color.White.copy(alpha = 0.6f))
+                Text("Cancel", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
             }
         },
-        containerColor = SurfaceDark,
-        shape = RoundedCornerShape(20.dp),
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp),
         text = {
             TimePicker(
                 state = timePickerState,
                 colors = TimePickerDefaults.colors(
-                    clockDialColor = SurfaceDark.copy(alpha = 0.8f),
-                    selectorColor = HighlightColor,
-                    periodSelectorSelectedContainerColor = HighlightColor.copy(alpha = 0.2f),
-                    timeSelectorSelectedContainerColor = HighlightColor.copy(alpha = 0.2f)
+                    clockDialColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+                    selectorColor = MaterialTheme.colorScheme.primary,
+                    periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                    timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                 )
             )
         }

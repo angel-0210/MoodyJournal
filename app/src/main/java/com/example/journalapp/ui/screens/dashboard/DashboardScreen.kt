@@ -1,21 +1,42 @@
 package com.example.journalapp.ui.screens.dashboard
 
+import android.graphics.drawable.GradientDrawable
 import android.view.ViewGroup
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Insights
-import androidx.compose.material.icons.rounded.TrendingUp
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
@@ -24,15 +45,24 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.data.local.entity.JournalEntry
-import com.example.journalapp.ui.components.*
-import com.example.journalapp.ui.theme.*
+import com.example.journalapp.ui.components.CloudBackground
+import com.example.journalapp.ui.components.CloudCard
+import com.example.journalapp.ui.theme.GlassBorder
+import com.example.journalapp.ui.theme.MoodHappy
+import com.example.journalapp.ui.theme.MoodSad
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.charts.PieChart
 import com.github.mikephil.charting.components.XAxis
-import com.github.mikephil.charting.data.*
+import com.github.mikephil.charting.data.Entry
+import com.github.mikephil.charting.data.LineData
+import com.github.mikephil.charting.data.LineDataSet
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,10 +76,10 @@ fun DashboardScreen(
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Analytics", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    title = { Text("Insights", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Light) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -67,7 +97,7 @@ fun DashboardScreen(
                 when (val state = uiState) {
                     is DashboardUiState.Loading -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = HighlightColor)
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     is DashboardUiState.Empty -> {
@@ -89,23 +119,31 @@ fun EmptyAnalyticsState() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            Icons.Rounded.TrendingUp,
-            contentDescription = null,
-            modifier = Modifier.size(100.dp),
-            tint = Color.White.copy(alpha = 0.1f)
-        )
+        Box(
+            modifier = Modifier
+                .size(120.dp)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.AutoMirrored.Rounded.TrendingUp,
+                contentDescription = null,
+                modifier = Modifier.size(60.dp),
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+            )
+        }
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             "Insights Pending",
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.SemiBold
         )
         Text(
-            "Record more reflections to see your emotional flow.",
+            "Share more reflections to unlock your emotional patterns.",
             style = MaterialTheme.typography.bodyMedium,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            color = Color.White.copy(alpha = 0.6f)
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
         )
     }
 }
@@ -124,11 +162,11 @@ fun DashboardContent(state: DashboardUiState.Success) {
 
         AnalyticsSummaryCard(state.entries.size)
 
-        DashboardCard(title = "Mood Progress") {
+        DashboardCard(title = "Emotional Flow") {
             MoodLineChart(state.entries)
         }
 
-        DashboardCard(title = "Emotion Balance") {
+        DashboardCard(title = "Mood Distribution") {
             MoodPieChart(state.moodDistribution)
         }
 
@@ -142,19 +180,21 @@ fun DashboardContent(state: DashboardUiState.Success) {
 fun AnalyticsSummaryCard(count: Int) {
     CloudCard(
         modifier = Modifier.fillMaxWidth(),
-        elevation = 12.dp
+        alpha = 0.1f
     ) {
         Column {
             Text(
-                "Insights Overview",
+                "Personal Analysis",
                 style = MaterialTheme.typography.labelLarge,
-                color = HighlightColor
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "Analyzing your last $count reflections",
+                "Based on your last $count reflections",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Light
             )
         }
     }
@@ -166,14 +206,15 @@ fun DashboardCard(title: String, content: @Composable () -> Unit) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
         )
         CloudCard(
             modifier = Modifier.fillMaxWidth(),
-            alpha = 0.4f
+            alpha = 0.05f
         ) {
-            Box(modifier = Modifier.padding(8.dp)) {
+            Box(modifier = Modifier.padding(4.dp)) {
                 content()
             }
         }
@@ -184,12 +225,13 @@ fun DashboardCard(title: String, content: @Composable () -> Unit) {
 fun InsightsSection(insights: List<String>) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)) {
-            Icon(Icons.Rounded.Insights, contentDescription = null, tint = HighlightColor)
+            Icon(Icons.Rounded.Insights, contentDescription = null, tint = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(20.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                "Mood Insights",
+                "Deep Insights",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.SemiBold
             )
         }
         
@@ -197,14 +239,23 @@ fun InsightsSection(insights: List<String>) {
             insights.forEach { insight ->
                 CloudCard(
                     modifier = Modifier.fillMaxWidth(),
-                    alpha = 0.3f,
-                    elevation = 2.dp
+                    alpha = 0.08f
                 ) {
-                    Text(
-                        text = insight,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
+                    Row(verticalAlignment = Alignment.Top) {
+                        Icon(
+                            Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                            modifier = Modifier.size(18.dp).offset(y = 2.dp)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = insight,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                            lineHeight = 22.sp
+                        )
+                    }
                 }
             }
         }
@@ -214,8 +265,9 @@ fun InsightsSection(insights: List<String>) {
 @Composable
 fun MoodLineChart(entries: List<JournalEntry>) {
     val sortedEntries = entries.sortedBy { it.date }.takeLast(7)
-    val textColor = Color.White.toArgb()
-    val primaryColor = AccentColor.toArgb()
+    val textColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f).toArgb()
+    val primaryColor = MaterialTheme.colorScheme.primary.toArgb()
+    val backgroundColor = MaterialTheme.colorScheme.onBackground.toArgb()
     
     AndroidView(
         factory = { context ->
@@ -234,13 +286,15 @@ fun MoodLineChart(entries: List<JournalEntry>) {
                     valueFormatter = IndexAxisValueFormatter(sortedEntries.map { 
                         SimpleDateFormat("MM/dd", Locale.getDefault()).format(Date(it.date))
                     })
+                    axisLineColor = GlassBorder.toArgb()
                 }
                 axisLeft.apply {
                     this.textColor = textColor
                     axisMinimum = 0f
                     axisMaximum = 10f
                     setDrawGridLines(true)
-                    gridColor = 0x20FFFFFF
+                    gridColor = GlassBorder.toArgb()
+                    axisLineColor = GlassBorder.toArgb()
                 }
                 axisRight.isEnabled = false
                 extraBottomOffset = 10f
@@ -254,17 +308,20 @@ fun MoodLineChart(entries: List<JournalEntry>) {
                 color = primaryColor
                 setCircleColor(primaryColor)
                 lineWidth = 3f
-                circleRadius = 5f
+                circleRadius = 4f
                 setDrawCircleHole(true)
-                circleHoleColor = BackgroundDark.toArgb()
+                circleHoleColor = backgroundColor
                 valueTextColor = textColor
                 mode = LineDataSet.Mode.CUBIC_BEZIER
                 setDrawFilled(true)
-                fillColor = primaryColor
-                fillAlpha = 60
+                fillDrawable = GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(primaryColor, 0x00000000)
+                )
+                fillAlpha = 50
             }
             chart.data = LineData(dataSet)
-            chart.animateX(1200)
+            chart.animateX(1000)
         },
         modifier = Modifier.fillMaxWidth().height(220.dp)
     )
@@ -272,11 +329,11 @@ fun MoodLineChart(entries: List<JournalEntry>) {
 
 @Composable
 fun MoodPieChart(distribution: Map<String, Float>) {
-    val textColor = Color.White.toArgb()
+    val textColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f).toArgb()
     val colors = listOf(
-        HighlightColor.toArgb(),
-        AccentColor.toArgb(),
-        MoodAnxious.toArgb(),
+        MaterialTheme.colorScheme.primary.toArgb(),
+        MaterialTheme.colorScheme.primaryContainer.toArgb(),
+        MoodHappy.toArgb(),
         MoodSad.toArgb()
     )
 
@@ -292,10 +349,12 @@ fun MoodPieChart(distribution: Map<String, Float>) {
                     this.textColor = textColor
                     verticalAlignment = com.github.mikephil.charting.components.Legend.LegendVerticalAlignment.BOTTOM
                     horizontalAlignment = com.github.mikephil.charting.components.Legend.LegendHorizontalAlignment.CENTER
+                    form = com.github.mikephil.charting.components.Legend.LegendForm.CIRCLE
                 }
                 setHoleColor(0x00000000)
                 setTransparentCircleAlpha(0)
                 setDrawEntryLabels(false)
+                holeRadius = 60f
             }
         },
         update = { chart ->
@@ -305,11 +364,11 @@ fun MoodPieChart(distribution: Map<String, Float>) {
             val dataSet = PieDataSet(entries, "").apply {
                 this.colors = colors
                 valueTextColor = Color.White.toArgb()
-                valueTextSize = 12f
-                sliceSpace = 4f
+                valueTextSize = 10f
+                sliceSpace = 3f
             }
             chart.data = PieData(dataSet)
-            chart.animateY(1200)
+            chart.animateY(1000)
         },
         modifier = Modifier.fillMaxWidth().height(220.dp)
     )

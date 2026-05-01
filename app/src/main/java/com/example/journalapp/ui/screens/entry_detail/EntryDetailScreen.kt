@@ -1,20 +1,51 @@
 package com.example.journalapp.ui.screens.entry_detail
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -23,10 +54,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.data.local.entity.JournalEntry
-import com.example.journalapp.ui.components.*
-import com.example.journalapp.ui.theme.*
+import com.example.journalapp.ui.components.CloudBackground
+import com.example.journalapp.ui.components.CloudCard
+import com.example.journalapp.ui.theme.MoodAngry
+import com.example.journalapp.ui.theme.MoodAnxious
+import com.example.journalapp.ui.theme.MoodHappy
+import com.example.journalapp.ui.theme.MoodNeutral
+import com.example.journalapp.ui.theme.MoodSad
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,15 +78,15 @@ fun EntryDetailScreen(
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Reflection", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    title = { Text("Reflection", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Light) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     actions = {
                         IconButton(onClick = { showDeleteDialog = true }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.4f))
+                            Icon(Icons.Rounded.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f))
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -74,11 +111,11 @@ fun EntryDetailScreen(
                     ) {
                         EntryHeader(entry)
 
-                        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.4f) {
+                        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.1f) {
                             Text(
                                 text = entry.content,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onBackground,
                                 lineHeight = 28.sp
                             )
                         }
@@ -92,7 +129,7 @@ fun EntryDetailScreen(
                         Spacer(modifier = Modifier.height(32.dp))
                     }
                 } ?: Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = HighlightColor)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.outline)
                 }
             }
         }
@@ -141,15 +178,15 @@ fun EntryHeader(entry: JournalEntry) {
             Text(
                 text = SimpleDateFormat("h:mm a • MMM d, yyyy", Locale.getDefault()).format(Date(entry.date)),
                 style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.4f)
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
             )
         }
         Spacer(modifier = Modifier.height(20.dp))
         Text(
             text = entry.title.ifEmpty { "Voice Reflection" },
             style = MaterialTheme.typography.headlineMedium,
-            color = Color.White,
-            fontWeight = FontWeight.Light,
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.ExtraLight,
             letterSpacing = 1.sp
         )
     }
@@ -161,7 +198,8 @@ fun InsightSection(entry: JournalEntry) {
         Text(
             text = "Emotional Metrics",
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(bottom = 16.dp)
         )
         Row(
@@ -173,14 +211,14 @@ fun InsightSection(entry: JournalEntry) {
                 label = "Stress",
                 value = "${entry.stressLevel}/10",
                 icon = Icons.Rounded.Speed,
-                accentColor = Color(0xFFE57373)
+                accentColor = MoodAngry
             )
             InsightItem(
                 modifier = Modifier.weight(1f),
                 label = "Intensity",
                 value = "${entry.moodIntensity}/10",
                 icon = Icons.Rounded.Psychology,
-                accentColor = HighlightColor
+                accentColor = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -196,7 +234,7 @@ fun InsightItem(
 ) {
     CloudCard(
         modifier = modifier,
-        alpha = 0.2f,
+        alpha = 0.08f,
         elevation = 0.dp
     ) {
         Column(
@@ -205,8 +243,8 @@ fun InsightItem(
         ) {
             Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(24.dp))
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = value, style = MaterialTheme.typography.titleLarge, color = Color.White)
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.4f))
+            Text(text = value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f))
         }
     }
 }
@@ -219,7 +257,8 @@ fun TagsSection(tags: String) {
         Text(
             text = "Core Themes",
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(bottom = 16.dp)
         )
         FlowRow(
@@ -230,17 +269,17 @@ fun TagsSection(tags: String) {
             tags.split(",").forEach { tag ->
                 SuggestionChip(
                     onClick = {},
-                    label = { Text(tag.trim(), color = HighlightColor) },
+                    label = { Text(tag.trim(), color = MaterialTheme.colorScheme.primary) },
                     shape = RoundedCornerShape(12.dp),
                     colors = SuggestionChipDefaults.suggestionChipColors(
-                        containerColor = HighlightColor.copy(alpha = 0.1f)
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                     ),
                     border = BorderStroke(
                         width = 1.dp,
                         brush = Brush.horizontalGradient(
                             colors = listOf(
-                                HighlightColor,
-                                HighlightColor.copy(alpha = 0.5f)
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                             )
                     )
                     )
@@ -255,14 +294,14 @@ fun SuggestionSection(suggestion: String) {
     if (suggestion.isEmpty()) return
     CloudCard(
         modifier = Modifier.fillMaxWidth(),
-        alpha = 0.3f,
-        elevation = 4.dp
+        alpha = 0.12f,
+        elevation = 0.dp
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Icon(
                 Icons.Rounded.AutoAwesome,
                 contentDescription = null,
-                tint = HighlightColor,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
@@ -270,13 +309,14 @@ fun SuggestionSection(suggestion: String) {
                 Text(
                     text = "AI Perspective",
                     style = MaterialTheme.typography.titleSmall,
-                    color = HighlightColor
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = suggestion,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
                     lineHeight = 24.sp
                 )
             }
@@ -288,19 +328,19 @@ fun SuggestionSection(suggestion: String) {
 fun DeleteConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Reflection", color = Color.White) },
-        text = { Text("This entry will be permanently removed from your journey.", color = Color.White.copy(alpha = 0.7f)) },
+        title = { Text("Delete Reflection", color = MaterialTheme.colorScheme.onBackground) },
+        text = { Text("This entry will be permanently removed from your journey.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete", color = Color(0xFFE57373))
+                Text("Delete", color = MoodAngry)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel", color = HighlightColor)
+                Text("Cancel", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
             }
         },
-        containerColor = SurfaceDark,
-        shape = RoundedCornerShape(20.dp)
+        containerColor = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(24.dp)
     )
 }

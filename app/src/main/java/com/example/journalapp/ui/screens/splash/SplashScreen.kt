@@ -19,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.journalapp.ui.components.CloudBackground
-import com.example.journalapp.ui.theme.HighlightColor
 import kotlinx.coroutines.delay
 
 @Composable
@@ -58,13 +57,13 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
                     modifier = Modifier
                         .size(140.dp)
                         .scale(scale),
-                    tint = HighlightColor
+                    tint = MaterialTheme.colorScheme.outline
                 )
                 Spacer(modifier = Modifier.height(32.dp))
                 Text(
                     text = "Moody Journal",
                     style = MaterialTheme.typography.displayLarge.copy(
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSecondary,
                         fontWeight = FontWeight.Light,
                         letterSpacing = 4.sp
                     )
@@ -73,7 +72,7 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
                 Text(
                     text = "Your Emotions, Cloud-Simplified",
                     style = MaterialTheme.typography.bodyLarge.copy(
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.6f),
                         letterSpacing = 1.sp
                     )
                 )

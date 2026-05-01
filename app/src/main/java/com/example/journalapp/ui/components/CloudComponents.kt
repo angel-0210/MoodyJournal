@@ -13,8 +13,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.journalapp.ui.theme.*
 
 @Composable
@@ -34,18 +36,18 @@ fun CloudBackground(
         // Add a subtle glow effect in the background
         Box(
             modifier = Modifier
-                .size(300.dp)
-                .offset(x = (-50).dp, y = (-50).dp)
-                .graphicsLayer(alpha = 0.1f)
-                .background(AccentColor, shape = RoundedCornerShape(150.dp))
+                .size(400.dp)
+                .offset(x = (-100).dp, y = (-100).dp)
+                .graphicsLayer(alpha = 0.15f)
+                .background(MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(200.dp))
         )
         Box(
             modifier = Modifier
-                .size(200.dp)
+                .size(300.dp)
                 .align(Alignment.BottomEnd)
-                .offset(x = 50.dp, y = 50.dp)
-                .graphicsLayer(alpha = 0.05f)
-                .background(HighlightColor, shape = RoundedCornerShape(100.dp))
+                .offset(x = 80.dp, y = 80.dp)
+                .graphicsLayer(alpha = 0.1f)
+                .background(MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(150.dp))
         )
         content()
     }
@@ -54,35 +56,33 @@ fun CloudBackground(
 @Composable
 fun CloudCard(
     modifier: Modifier = Modifier,
-    elevation: Dp = 8.dp,
-    alpha: Float = 0.7f,
+    elevation: Dp = 0.dp,
+    alpha: Float = 0.15f,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val density = LocalDensity.current
-    Card(
+    Surface(
         modifier = modifier
             .graphicsLayer {
                 this.shadowElevation = with(density) { elevation.toPx() }
-                this.shape = RoundedCornerShape(20.dp)
+                this.shape = RoundedCornerShape(24.dp)
                 this.clip = true
             }
             .border(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
-                        Color.White.copy(alpha = 0.2f),
+                        GlassBorder,
                         Color.Transparent
                     )
                 ),
-                shape = RoundedCornerShape(20.dp)
+                shape = RoundedCornerShape(24.dp)
             ),
-        colors = CardDefaults.cardColors(
-            containerColor = SurfaceDark.copy(alpha = alpha)
-        ),
-        shape = RoundedCornerShape(20.dp)
+        color = Color.White.copy(alpha = alpha),
+        shape = RoundedCornerShape(24.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(20.dp),
             content = content
         )
     }
@@ -99,13 +99,13 @@ fun CloudButton(
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(56.dp)
+            .height(60.dp)
             .graphicsLayer {
-                this.shadowElevation = with(density) { 12.dp.toPx() }
-                this.shape = RoundedCornerShape(16.dp)
+                this.shadowElevation = with(density) { 8.dp.toPx() }
+                this.shape = RoundedCornerShape(18.dp)
             },
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent
         ),
@@ -116,14 +116,16 @@ fun CloudButton(
                 .fillMaxSize()
                 .background(
                     brush = Brush.linearGradient(colors = CloudGradient),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(18.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleMedium,
-                color = OnAccent
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
             )
         }
     }
@@ -142,20 +144,22 @@ fun CloudTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, color = OnSurface.copy(alpha = 0.6f)) },
+        label = { Text(label, color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.5f)) },
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(SurfaceDark.copy(alpha = 0.4f)),
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.05f)),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,
-            focusedIndicatorColor = HighlightColor,
+            focusedIndicatorColor = MaterialTheme.colorScheme.primary,
             unfocusedIndicatorColor = Color.Transparent,
-            cursorColor = AccentColor
+            cursorColor = MaterialTheme.colorScheme.primary,
+            focusedTextColor = MaterialTheme.colorScheme.onBackground,
+            unfocusedTextColor = MaterialTheme.colorScheme.onBackground
         ),
         visualTransformation = visualTransformation,
         trailingIcon = trailingIcon,
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(18.dp)
     )
 }

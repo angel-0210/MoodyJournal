@@ -20,7 +20,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.ui.components.*
 import com.example.journalapp.ui.screens.home.HomeViewModel
 import com.example.journalapp.ui.screens.home.JournalEntryCard
-import com.example.journalapp.ui.theme.HighlightColor
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -43,15 +42,15 @@ fun HistoryScreen(
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("History", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    title = { Text("History", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Light) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     actions = {
                         IconButton(onClick = { /* Search */ }) {
-                            Icon(Icons.Rounded.Search, contentDescription = "Search", tint = HighlightColor)
+                            Icon(Icons.Rounded.Search, contentDescription = "Search", tint = MaterialTheme.colorScheme.outline)
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -82,7 +81,7 @@ fun HistoryScreen(
                                 Text(
                                     text = month,
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = HighlightColor,
+                                    color = MaterialTheme.colorScheme.outline,
                                     letterSpacing = 2.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -110,7 +109,7 @@ fun EmptyHistoryState(padding: PaddingValues) {
             Text(
                 "No reflections yet",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.4f)
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
             )
         }
     }

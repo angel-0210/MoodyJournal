@@ -49,7 +49,7 @@ fun CalendarScreen(
     
     val entriesForSelectedDate = remember(selectedDate, entries) {
         entries.filter { 
-            val entryDate = LocalDate.ofInstant(Date(it.date).toInstant(), ZoneId.systemDefault())
+            val entryDate = java.time.Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate()
             entryDate == selectedDate
         }
     }
@@ -58,10 +58,10 @@ fun CalendarScreen(
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Calendar", style = MaterialTheme.typography.titleLarge, color = Color.White) },
+                    title = { Text("Calendar", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Light) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
@@ -72,8 +72,8 @@ fun CalendarScreen(
             Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp)) {
                 CloudCard(
                     modifier = Modifier.fillMaxWidth(),
-                    alpha = 0.4f,
-                    elevation = 8.dp
+                    alpha = 0.05f,
+                    elevation = 0.dp
                 ) {
                     Box(modifier = Modifier.padding(4.dp)) {
                         SelectableCalendar(
@@ -95,17 +95,18 @@ fun CalendarScreen(
                     Text(
                         text = "Reflections for ${selectedDate.dayOfMonth} ${selectedDate.month}",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.SemiBold
                     )
                     Surface(
-                        color = HighlightColor.copy(alpha = 0.2f),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
                         shape = CircleShape
                     ) {
                         Text(
                             entriesForSelectedDate.size.toString(),
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            color = HighlightColor
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -117,7 +118,7 @@ fun CalendarScreen(
                         Text(
                             "No reflections on this day",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.4f)
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
                         )
                     }
                 } else {
@@ -150,7 +151,7 @@ fun <T : SelectionState> MoodDay(
     val isToday = date == LocalDate.now()
     
     val entriesForDay = entries.filter { 
-        val entryDate = LocalDate.ofInstant(java.time.Instant.ofEpochMilli(it.date), ZoneId.systemDefault())
+        val entryDate = java.time.Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate()
         entryDate == date
     }
 
@@ -169,8 +170,8 @@ fun <T : SelectionState> MoodDay(
             .clip(RoundedCornerShape(12.dp))
             .background(
                 when {
-                    isSelected -> HighlightColor.copy(alpha = 0.3f)
-                    isToday -> Color.White.copy(alpha = 0.1f)
+                    isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
+                    isToday -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.1f)
                     else -> Color.Transparent
                 }
             )
@@ -185,9 +186,9 @@ fun <T : SelectionState> MoodDay(
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                 color = if (dayState.isFromCurrentMonth) {
-                    if (isSelected) HighlightColor else Color.White
+                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
                 } else {
-                    Color.White.copy(alpha = 0.2f)
+                    MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f)
                 }
             )
             if (moodColor != Color.Transparent) {

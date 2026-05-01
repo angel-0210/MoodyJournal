@@ -2,11 +2,13 @@ package com.example.journalapp.ui.screens.home
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,21 +47,22 @@ fun HomeScreen(
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            "Journal",
+                            "My Journey",
                             style = MaterialTheme.typography.titleLarge,
-                            color = Color.White,
-                            letterSpacing = 2.sp
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontWeight = FontWeight.Light,
+                            letterSpacing = 1.5.sp
                         )
                     },
                     actions = {
                         IconButton(onClick = onNavigateToCalendar) {
-                            Icon(Icons.Rounded.CalendarMonth, contentDescription = "Calendar", tint = HighlightColor)
+                            Icon(Icons.Rounded.CalendarMonth, contentDescription = "Calendar", tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f))
                         }
                         IconButton(onClick = onNavigateToAnalytics) {
-                            Icon(Icons.Rounded.TrendingUp, contentDescription = "Analytics", tint = HighlightColor)
+                            Icon(Icons.Rounded.BarChart, contentDescription = "Analytics", tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f))
                         }
                         IconButton(onClick = onNavigateToSettings) {
-                            Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = HighlightColor)
+                            Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f))
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -67,26 +71,35 @@ fun HomeScreen(
                 )
             },
             floatingActionButton = {
-                FloatingActionButton(
-                    onClick = onAddEntry,
-                    containerColor = Color.Transparent,
-                    contentColor = OnAccent,
-                    elevation = FloatingActionButtonDefaults.elevation(0.dp),
+                Box(
                     modifier = Modifier
-                        .size(72.dp)
+                        .padding(bottom = 16.dp)
+                        .size(80.dp)
+                        .graphicsLayer {
+                            shadowElevation = 20.dp.toPx()
+                            shape = CircleShape
+                        }
                         .background(Brush.linearGradient(CloudGradient), CircleShape)
+                        .clickable(onClick = onAddEntry),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Rounded.Mic, contentDescription = "Add Entry", modifier = Modifier.size(36.dp))
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = "Add Entry",
+                        modifier = Modifier.size(36.dp),
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
                 }
             },
+            floatingActionButtonPosition = FabPosition.Center,
             containerColor = Color.Transparent
         ) { padding ->
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
                     WelcomeHeader(userName = homeState.userName)
@@ -108,10 +121,11 @@ fun HomeScreen(
                         Text(
                             "Recent Reflections",
                             style = MaterialTheme.typography.titleMedium,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontWeight = FontWeight.SemiBold
                         )
                         TextButton(onClick = onNavigateToHistory) {
-                            Text("See All", color = HighlightColor)
+                            Text("See All", color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -125,6 +139,8 @@ fun HomeScreen(
                         JournalEntryCard(entry = entry, onClick = { onEntryClick(entry.id) })
                     }
                 }
+                
+                item { Spacer(modifier = Modifier.height(100.dp)) }
             }
         }
     }
@@ -132,17 +148,17 @@ fun HomeScreen(
 
 @Composable
 fun WelcomeHeader(userName: String) {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(vertical = 12.dp)) {
         Text(
-            text = "Hello, $userName",
+            text = "Good day, $userName",
             style = MaterialTheme.typography.headlineMedium,
-            color = Color.White,
-            fontWeight = FontWeight.Light
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.ExtraLight
         )
         Text(
-            text = "Your emotional space is ready.",
+            text = "How are you feeling today?",
             style = MaterialTheme.typography.bodyLarge,
-            color = Color.White.copy(alpha = 0.6f)
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
         )
     }
 }
@@ -159,7 +175,7 @@ fun DailyMoodSummary(dominantMood: String, todayEntryCount: Int) {
 
     CloudCard(
         modifier = Modifier.fillMaxWidth(),
-        elevation = 12.dp
+        alpha = 0.1f
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -167,8 +183,8 @@ fun DailyMoodSummary(dominantMood: String, todayEntryCount: Int) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
-                    .background(moodColor.copy(alpha = 0.1f), CircleShape),
+                    .size(56.dp)
+                    .background(moodColor.copy(alpha = 0.2f), RoundedCornerShape(16.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -178,21 +194,22 @@ fun DailyMoodSummary(dominantMood: String, todayEntryCount: Int) {
                     tint = moodColor
                 )
             }
-            Spacer(modifier = Modifier.width(20.dp))
+            Spacer(modifier = Modifier.width(16.dp))
             Column {
                 Text(
                     "Mostly $dominantMood",
                     style = MaterialTheme.typography.titleMedium,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Medium
                 )
                 Text(
                     if (todayEntryCount > 0) {
-                        "Recorded $todayEntryCount time${if (todayEntryCount == 1) "" else "s"} today"
+                        "You've shared $todayEntryCount thought${if (todayEntryCount == 1) "" else "s"} today"
                     } else {
-                        "No reflections shared yet"
+                        "No entries yet today"
                     },
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color.White.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                 )
             }
         }
@@ -204,25 +221,32 @@ fun EmptyHomeState() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 60.dp),
+            .padding(vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(
-            Icons.Rounded.AutoAwesome,
-            contentDescription = null,
-            modifier = Modifier.size(100.dp),
-            tint = Color.White.copy(alpha = 0.1f)
-        )
+        Box(
+            modifier = Modifier
+                .size(120.dp)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.05f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Rounded.AutoAwesome,
+                contentDescription = null,
+                modifier = Modifier.size(60.dp),
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+            )
+        }
         Spacer(modifier = Modifier.height(24.dp))
         Text(
-            "Quiet day so far...",
+            "It's quiet here...",
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White.copy(alpha = 0.4f)
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
         )
         Text(
-            "Tap the mic to share your thoughts.",
+            "Take a moment to reflect.",
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.3f)
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
         )
     }
 }
@@ -242,55 +266,63 @@ fun JournalEntryCard(entry: JournalEntry, onClick: () -> Unit) {
     }
 
     CloudCard(
-        modifier = Modifier.fillMaxWidth(),
-        elevation = 4.dp,
-        alpha = 0.5f
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        alpha = 0.05f
     ) {
-        Box(modifier = Modifier.clickable(onClick = onClick)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(moodColor, CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = entry.mood,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = moodColor
-                        )
-                        Text(
-                            text = "  \u2022  $dateStr",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.4f)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .offset(y = 4.dp)
+                    .background(moodColor, CircleShape)
+                    .border(2.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = entry.title.ifEmpty { "Voice Journal Entry" },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        text = entry.mood,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = moodColor,
+                        fontWeight = FontWeight.Bold
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = entry.content,
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        color = Color.White.copy(alpha = 0.6f)
+                        text = dateStr,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
                     )
                 }
-                Icon(
-                    Icons.Rounded.ChevronRight,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.3f)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = entry.title.ifEmpty { "Voice Journal Entry" },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = entry.content,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                 )
             }
+            Icon(
+                Icons.Rounded.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
+                modifier = Modifier.align(Alignment.CenterVertically)
+            )
         }
     }
 }

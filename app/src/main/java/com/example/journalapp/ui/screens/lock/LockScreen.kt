@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.example.journalapp.ui.components.*
-import com.example.journalapp.ui.theme.HighlightColor
-import com.example.journalapp.ui.theme.SurfaceDark
 import com.example.journalapp.util.security.BiometricAuthenticator
 
 @Composable
@@ -57,14 +55,14 @@ fun LockScreen(
                 modifier = Modifier
                     .size(120.dp)
                     .clip(CircleShape)
-                    .background(SurfaceDark.copy(alpha = 0.5f)),
+                    .background(MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Rounded.Lock,
                     contentDescription = null,
                     modifier = Modifier.size(56.dp),
-                    tint = HighlightColor
+                    tint = MaterialTheme.colorScheme.outline
                 )
             }
             
@@ -77,13 +75,13 @@ fun LockScreen(
                 Text(
                     "Security First",
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSecondary
                 )
                 
                 Text(
                     "Authenticate to access your private journal entries and secure reflections.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.6f),
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 
@@ -101,7 +99,7 @@ fun LockScreen(
                     onClick = { /* Fallback to PIN/Password */ },
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
-                    Text("Use Secret Pin", color = HighlightColor, style = MaterialTheme.typography.labelMedium)
+                    Text("Use Secret Pin", color = MaterialTheme.colorScheme.outline, style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

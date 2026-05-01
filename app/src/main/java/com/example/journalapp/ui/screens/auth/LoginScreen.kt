@@ -1,6 +1,8 @@
 package com.example.journalapp.ui.screens.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -14,9 +16,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.journalapp.ui.components.*
-import com.example.journalapp.ui.theme.HighlightColor
+import com.example.journalapp.ui.theme.MoodAngry
 
 @Composable
 fun LoginScreen(
@@ -31,45 +32,53 @@ fun LoginScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = Icons.Rounded.AutoAwesome,
-                contentDescription = null,
-                modifier = Modifier.size(80.dp),
-                tint = HighlightColor
-            )
+            Box(
+                modifier = Modifier
+                    .size(100.dp)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier.size(50.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             
             CloudCard(
                 modifier = Modifier.fillMaxWidth(),
-                elevation = 16.dp
+                alpha = 0.1f
             ) {
                 Text(
                     text = "Welcome Back",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Color.White
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Light
                 )
                 
                 Text(
-                    text = "Sign in to continue your journey",
+                    text = "Your journey of self-discovery continues",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                 )
                 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(40.dp))
                 
                 CloudTextField(
                     value = uiState.email,
                     onValueChange = viewModel::onEmailChange,
-                    label = "Email",
-                    trailingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = HighlightColor) }
+                    label = "Email address",
+                    trailingIcon = { Icon(Icons.Rounded.Email, contentDescription = null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)) }
                 )
                 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
                 
                 CloudTextField(
                     value = uiState.password,
@@ -81,20 +90,20 @@ fun LoginScreen(
                             Icon(
                                 if (passwordVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = null,
-                                tint = HighlightColor
+                                tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
                             )
                         }
                     }
                 )
                 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 uiState.error?.let { error ->
                     Text(
                         text = error,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MoodAngry,
                         style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.padding(vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
 
@@ -102,30 +111,30 @@ fun LoginScreen(
                     onClick = { /* Forgot Password */ },
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("Forgot Password?", color = HighlightColor, style = MaterialTheme.typography.labelMedium)
+                    Text("Forgot Password?", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                 }
                 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(32.dp))
                 
                 if (uiState.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = HighlightColor)
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = MaterialTheme.colorScheme.primary)
                 } else {
                     CloudButton(
                         onClick = { viewModel.login(onLoginClick) },
                         modifier = Modifier.fillMaxWidth(),
-                        text = "Login"
+                        text = "Continue"
                     )
                 }
             }
             
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(40.dp))
             
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Don't have an account?", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
+                Text("New here?", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                 TextButton(onClick = onRegisterClick) {
-                    Text("Register Now", fontWeight = FontWeight.Bold, color = HighlightColor)
+                    Text("Create Account", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.example.journalapp.ui.navigation
 
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,10 +82,12 @@ fun NavGraph(
             )
         }
         composable(Screen.Calendar.route) {
-            CalendarScreen(
-                onBack = { navController.popBackStack() },
-                onEntryClick = { entryId -> navController.navigate(Screen.EntryDetail.createRoute(entryId)) }
-            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                CalendarScreen(
+                    onBack = { navController.popBackStack() },
+                    onEntryClick = { entryId -> navController.navigate(Screen.EntryDetail.createRoute(entryId)) }
+                )
+            }
         }
         composable(Screen.Analytics.route) {
             DashboardScreen(onBack = { navController.popBackStack() })
