@@ -21,7 +21,7 @@ class GeminiService @Inject constructor(
 
     private val generativeModel by lazy {
         GenerativeModel(
-            modelName = "gemini-3-flash-preview",
+            modelName = "gemini-1.5-flash",
             apiKey = BuildConfig.GEMINI_API_KEY,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
@@ -46,10 +46,13 @@ class GeminiService @Inject constructor(
         val prompt = """
             Analyze the following journal entry for sentiment and emotional tone.
             Return a JSON object with the following fields:
-            - mood (String: "Happy", "Sad", "Anxious", "Neutral", "Angry")
+            - mood (String: "Happy", "Sad", "Anxious", "Neutral", "Angry", "Inspired", "Grateful")
             - stressLevel (Integer from 1 to 10)
             - suggestions (List of strings with 2-3 wellness suggestions)
             - tags (List of strings representing key emotions or topics)
+            - summary (A concise 1-sentence summary of the entry)
+            - sentimentScore (Float from 0.0 to 1.0, where 1.0 is most positive)
+            - burnoutRisk (Integer from 1 to 10 based on signs of exhaustion or overwork)
 
             Journal Entry:
             START_ENTRY
@@ -111,5 +114,8 @@ data class SentimentResult(
     val mood: String = "Neutral",
     val stressLevel: Int = 5,
     val suggestions: List<String> = emptyList(),
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    val summary: String = "",
+    val sentimentScore: Float = 0.5f,
+    val burnoutRisk: Int = 0 // 1-10
 )

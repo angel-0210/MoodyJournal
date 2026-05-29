@@ -35,6 +35,8 @@ class JournalRepositoryImpl @Inject constructor(
             moodIntensity = intensity,
             stressLevel = if (aiResult.stressLevel > 0) aiResult.stressLevel else 5,
             aiSuggestions = if (aiResult.suggestions.isNotEmpty()) aiResult.suggestions.joinToString("\n") else "",
+            aiSummary = aiResult.summary,
+            sentimentScore = aiResult.sentimentScore,
             emotionTags = if (aiResult.tags.isNotEmpty()) aiResult.tags.joinToString(",") else ""
         )
         journalDao.insertEntry(entry)

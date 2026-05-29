@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import com.example.journalapp.data.local.JournalDatabase
 import com.example.journalapp.data.local.dao.JournalDao
 import com.example.journalapp.data.local.dao.UserDao
@@ -12,6 +13,7 @@ import com.example.journalapp.data.repository.JournalRepositoryImpl
 import com.example.journalapp.data.repository.UserRepositoryImpl
 import com.example.journalapp.domain.repository.JournalRepository
 import com.example.journalapp.domain.repository.UserRepository
+import com.example.journalapp.security.SecurityManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,12 +34,17 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideJournalDatabase(@ApplicationContext context: Context): JournalDatabase {
+    fun provideJournalDatabase(
+        @ApplicationContext context: Context,
+        securityManager: SecurityManager
+    ): JournalDatabase {
+        val factory = SupportOpenHelperFactory(securityManager.getDatabasePassphrase())
         return Room.databaseBuilder(
             context,
             JournalDatabase::class.java,
             "journal_db"
         )
+        .openHelperFactory(factory)
         .addMigrations(MIGRATION_2_3)
         .fallbackToDestructiveMigration()
         .build()

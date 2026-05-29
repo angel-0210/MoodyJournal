@@ -8,31 +8,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val CloudLightColorScheme = lightColorScheme(
-    primary = EtherealBlue,
-    onPrimary = OnAccent,
+    primary = CalmBlue,
+    onPrimary = Color.White,
     primaryContainer = SoftLavender.copy(alpha = 0.2f),
-    onPrimaryContainer = OnBackground,
-    secondary = SoftSlate,
-    onSecondary = OnSurface,
-    background = Color(0xFFF8FAFC),
-    onBackground = DeepMidnight,
-    surface = Color(0xFFFFFFFF),
-    onSurface = DeepMidnight,
-    outline = EtherealBlue.copy(alpha = 0.3f)
+    onPrimaryContainer = DeepOcean,
+    secondary = RoseBloom,
+    onSecondary = Color.White,
+    background = BackgroundLight,
+    onBackground = DeepOcean,
+    surface = Color.White,
+    onSurface = DeepOcean,
+    outline = CalmBlue.copy(alpha = 0.3f)
 )
 
 private val CloudColorScheme = darkColorScheme(
-    primary = EtherealBlue,
-    onPrimary = OnAccent,
+    primary = CalmBlue,
+    onPrimary = Color.White,
     primaryContainer = SoftLavender.copy(alpha = 0.2f),
-    onPrimaryContainer = OnBackground,
-    secondary = SoftSlate,
-    onSecondary = OnSurface,
-    background = DeepMidnight,
-    onBackground = OnBackground,
-    surface = SoftSlate,
-    onSurface = OnSurface,
-    outline = EtherealBlue.copy(alpha = 0.5f)
+    onPrimaryContainer = Color.White,
+    secondary = RoseBloom,
+    onSecondary = Color.White,
+    background = BackgroundDark,
+    onBackground = Color.White,
+    surface = CardBackgroundDark,
+    onSurface = Color.White,
+    outline = CalmBlue.copy(alpha = 0.5f)
 )
 
 @Composable

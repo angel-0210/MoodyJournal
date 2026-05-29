@@ -3,6 +3,7 @@ package com.example.journalapp.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -27,27 +28,23 @@ fun CloudBackground(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = BackgroundGradient
-                )
-            )
+            .background(MaterialTheme.colorScheme.background)
     ) {
-        // Add a subtle glow effect in the background
+        // Futuristic Ambient Glows
         Box(
             modifier = Modifier
-                .size(400.dp)
-                .offset(x = (-100).dp, y = (-100).dp)
-                .graphicsLayer(alpha = 0.15f)
-                .background(MaterialTheme.colorScheme.primary, shape = RoundedCornerShape(200.dp))
+                .size(500.dp)
+                .offset(x = (-150).dp, y = (-150).dp)
+                .graphicsLayer(alpha = 0.2f)
+                .background(Brush.radialGradient(listOf(CalmBlue, Color.Transparent)), shape = CircleShape)
         )
         Box(
             modifier = Modifier
-                .size(300.dp)
+                .size(400.dp)
                 .align(Alignment.BottomEnd)
-                .offset(x = 80.dp, y = 80.dp)
-                .graphicsLayer(alpha = 0.1f)
-                .background(MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(150.dp))
+                .offset(x = 100.dp, y = 100.dp)
+                .graphicsLayer(alpha = 0.15f)
+                .background(Brush.radialGradient(listOf(SoftLavender, Color.Transparent)), shape = CircleShape)
         )
         content()
     }

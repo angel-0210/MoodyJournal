@@ -36,4 +36,10 @@ val MoodHappy = Color(0xFFFDE047)
 val MoodCalm = Color(0xFF7DD3FC)
 val MoodAnxious = Color(0xFFFDA4AF)
 val MoodSad = Color(0xFF94A3B8)
+val MoodNeutral = Color(0xFFCBD5E1)
+val MoodAngry = Color(0xFFEF4444)
 val MoodEnergetic = Color(0xFFFDBA74)
+
+// UI Accents
+val GlassBorder = Color.White.copy(alpha = 0.3f)
+val CloudGradient = listOf(CalmBlue, SoftLavender)

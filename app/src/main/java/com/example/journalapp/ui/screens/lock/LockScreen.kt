@@ -1,40 +1,48 @@
 package com.example.journalapp.ui.screens.lock
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
-import com.example.journalapp.ui.components.*
-import com.example.journalapp.util.security.BiometricAuthenticator
+import com.example.journalapp.security.BiometricAuthManager
+import com.example.journalapp.ui.components.CloudBackground
+import com.example.journalapp.ui.components.CloudButton
+import com.example.journalapp.ui.components.CloudCard
 
 @Composable
 fun LockScreen(
+    biometricAuthManager: BiometricAuthManager,
     onAuthenticated: () -> Unit
 ) {
     val context = LocalContext.current
-    val authenticator = remember { BiometricAuthenticator(context) }
 
     fun authenticate() {
         if (context is FragmentActivity) {
-            authenticator.promptBiometric(
+            biometricAuthManager.showBiometricPrompt(
                 activity = context,
-                title = "Authentication Required",
-                subtitle = "Unlock your journal",
                 onSuccess = onAuthenticated,
-                onError = { _, _ -> /* Handle error or show fallback */ }
+                onError = { /* Handle error or show fallback */ }
             )
         }
     }

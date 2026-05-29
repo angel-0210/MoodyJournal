@@ -15,6 +15,10 @@ data class JournalEntry(
     val moodIntensity: Int, // 1-10
     val stressLevel: Int = 5,
     val aiSuggestions: String = "",
+    val aiSummary: String = "",
+    val sentimentScore: Float = 0f,
+    val isFavorite: Boolean = false,
+    val attachmentsJson: String = "[]", // List of attachment paths or metadata
     val emotionTags: String, // Comma-separated or JSON
     val notes: String? = null,
     val createdAt: Long = System.currentTimeMillis(),

@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.*
 import androidx.navigation.compose.rememberNavController
 import com.example.journalapp.data.preferences.PreferencesManager
+import com.example.journalapp.security.BiometricAuthManager
 import com.example.journalapp.ui.navigation.NavGraph
 import com.example.journalapp.ui.navigation.Screen
 import com.example.journalapp.ui.screens.lock.LockScreen
@@ -20,6 +21,9 @@ class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var preferencesManager: PreferencesManager
+
+    @Inject
+    lateinit var biometricAuthManager: BiometricAuthManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +44,10 @@ class MainActivity : AppCompatActivity() {
                         val startDestination = if (isLoggedIn != null) Screen.Home.route else Screen.Login.route
                         NavGraph(navController = navController, startDestination = startDestination)
                     } else {
-                        LockScreen(onAuthenticated = { isUnlocked = true })
+                        LockScreen(
+                            biometricAuthManager = biometricAuthManager,
+                            onAuthenticated = { isUnlocked = true }
+                        )
                     }
                 }
             }

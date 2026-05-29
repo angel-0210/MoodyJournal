@@ -8,22 +8,20 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.data.local.entity.JournalEntry
 import com.example.journalapp.ui.components.*
+import com.example.journalapp.ui.screens.home.components.WellnessDashboard
 import com.example.journalapp.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.*
@@ -47,7 +45,7 @@ fun HomeScreen(
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            "My Journey",
+                            "Journal",
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                             fontWeight = FontWeight.Light,
@@ -71,27 +69,12 @@ fun HomeScreen(
                 )
             },
             floatingActionButton = {
-                Box(
-                    modifier = Modifier
-                        .padding(bottom = 16.dp)
-                        .size(80.dp)
-                        .graphicsLayer {
-                            shadowElevation = 20.dp.toPx()
-                            shape = CircleShape
-                        }
-                        .background(Brush.linearGradient(CloudGradient), CircleShape)
-                        .clickable(onClick = onAddEntry),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Rounded.Add,
-                        contentDescription = "Add Entry",
-                        modifier = Modifier.size(36.dp),
-                        tint = MaterialTheme.colorScheme.onBackground
-                    )
-                }
+                AnimatedFab(
+                    extended = true,
+                    onClick = onAddEntry
+                )
             },
-            floatingActionButtonPosition = FabPosition.Center,
+            floatingActionButtonPosition = FabPosition.End,
             containerColor = Color.Transparent
         ) { padding ->
             LazyColumn(
@@ -102,13 +85,10 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 item {
-                    WelcomeHeader(userName = homeState.userName)
-                }
-
-                item {
-                    DailyMoodSummary(
-                        dominantMood = homeState.dominantMood,
-                        todayEntryCount = homeState.todayEntryCount
+                    WellnessDashboard(
+                        mood = homeState.dominantMood,
+                        stressLevel = homeState.trends?.averageStressLevel?.toInt() ?: 5,
+                        userName = homeState.userName
                     )
                 }
 
@@ -130,7 +110,11 @@ fun HomeScreen(
                     }
                 }
 
-                if (homeState.recentEntries.isEmpty()) {
+                if (homeState.isLoading) {
+                    items(3) {
+                        JournalEntrySkeleton()
+                    }
+                } else if (homeState.recentEntries.isEmpty()) {
                     item {
                         EmptyHomeState()
                     }
@@ -141,76 +125,6 @@ fun HomeScreen(
                 }
                 
                 item { Spacer(modifier = Modifier.height(100.dp)) }
-            }
-        }
-    }
-}
-
-@Composable
-fun WelcomeHeader(userName: String) {
-    Column(modifier = Modifier.padding(vertical = 12.dp)) {
-        Text(
-            text = "Good day, $userName",
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-            fontWeight = FontWeight.ExtraLight
-        )
-        Text(
-            text = "How are you feeling today?",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
-        )
-    }
-}
-
-@Composable
-fun DailyMoodSummary(dominantMood: String, todayEntryCount: Int) {
-    val (moodIcon, moodColor) = when (dominantMood) {
-        "Happy" -> Icons.Rounded.SentimentVerySatisfied to MoodHappy
-        "Sad" -> Icons.Rounded.SentimentVeryDissatisfied to MoodSad
-        "Anxious" -> Icons.Rounded.SentimentDissatisfied to MoodAnxious
-        "Angry" -> Icons.Rounded.SentimentDissatisfied to MoodAngry
-        else -> Icons.Rounded.SentimentNeutral to MoodNeutral
-    }
-
-    CloudCard(
-        modifier = Modifier.fillMaxWidth(),
-        alpha = 0.1f
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(moodColor.copy(alpha = 0.2f), RoundedCornerShape(16.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    moodIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = moodColor
-                )
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(
-                    "Mostly $dominantMood",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    if (todayEntryCount > 0) {
-                        "You've shared $todayEntryCount thought${if (todayEntryCount == 1) "" else "s"} today"
-                    } else {
-                        "No entries yet today"
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
-                )
             }
         }
     }
@@ -265,11 +179,10 @@ fun JournalEntryCard(entry: JournalEntry, onClick: () -> Unit) {
         else -> MoodNeutral
     }
 
-    CloudCard(
+    GlassCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        alpha = 0.05f
+            .clickable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -114,11 +114,10 @@ fun AddEntryScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                CloudCard(
+                GlassCard(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp),
-                    alpha = 0.08f
+                        .padding(horizontal = 24.dp)
                 ) {
                     MoodSelectionSection(
                         selectedMood = uiState.mood,
@@ -213,7 +212,7 @@ fun RecordingButton(isRecording: Boolean, onClick: () -> Unit) {
                     shadowElevation = 12.dp.toPx()
                     shape = CircleShape
                 }
-                .background(Brush.linearGradient(CloudGradient), CircleShape)
+                .background(WellnessGradient, CircleShape)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
