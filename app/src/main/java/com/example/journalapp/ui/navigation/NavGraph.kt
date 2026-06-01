@@ -21,6 +21,7 @@ import com.example.journalapp.ui.screens.home.HomeScreen
 import com.example.journalapp.ui.screens.settings.SettingsScreen
 import com.example.journalapp.ui.screens.auth.LoginScreen
 import com.example.journalapp.ui.screens.auth.RegisterScreen
+import com.example.journalapp.ui.screens.wellness.BreathingScreen
 
 @Composable
 fun NavGraph(
@@ -69,6 +70,7 @@ fun NavGraph(
                 onNavigateToAnalytics = { navController.navigate(Screen.Analytics.route) },
                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) },
                 onNavigateToCalendar = { navController.navigate(Screen.Calendar.route) },
+                onNavigateToBreathing = { navController.navigate(Screen.Breathing.route) },
                 onEntryClick = { entryId -> navController.navigate(Screen.EntryDetail.createRoute(entryId)) }
             )
         }
@@ -101,6 +103,9 @@ fun NavGraph(
                     }
                 }
             )
+        }
+        composable(Screen.Breathing.route) {
+            BreathingScreen(onNavigateBack = { navController.popBackStack() })
         }
         composable(
             route = Screen.EntryDetail.route,

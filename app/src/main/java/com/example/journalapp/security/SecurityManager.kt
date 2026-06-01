@@ -28,19 +28,19 @@ class SecurityManager @Inject constructor(
     fun getDatabasePassphrase(): ByteArray {
         val key = sharedPreferences.getString(DB_PASSPHRASE_KEY, null)
         return if (key == null) {
-            val newKey = generateRandomPassphrase()
-            sharedPreferences.edit().putString(DB_PASSPHRASE_KEY, newKey).apply()
-            newKey.toByteArray()
+            val bytes = ByteArray(32)
+            SecureRandom().nextBytes(bytes)
+            val base64Key = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+            sharedPreferences.edit().putString(DB_PASSPHRASE_KEY, base64Key).apply()
+            bytes
         } else {
-            key.toByteArray()
+            try {
+                android.util.Base64.decode(key, android.util.Base64.NO_WRAP)
+            } catch (e: Exception) {
+                // Fallback for old incorrectly encoded keys
+                key.toByteArray()
+            }
         }
-    }
-
-    private fun generateRandomPassphrase(): String {
-        val random = SecureRandom()
-        val bytes = ByteArray(32)
-        random.nextBytes(bytes)
-        return bytes.toString(Charsets.UTF_8) // Or Hex/Base64
     }
 
     companion object {

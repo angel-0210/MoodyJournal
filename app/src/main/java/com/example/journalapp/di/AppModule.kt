@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import com.example.journalapp.data.local.JournalDatabase
 import com.example.journalapp.data.local.dao.JournalDao
 import com.example.journalapp.data.local.dao.UserDao
@@ -20,6 +19,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 import javax.inject.Singleton
 
 val MIGRATION_2_3 = object : Migration(2, 3) {
@@ -38,7 +38,27 @@ object AppModule {
         @ApplicationContext context: Context,
         securityManager: SecurityManager
     ): JournalDatabase {
-        val factory = SupportOpenHelperFactory(securityManager.getDatabasePassphrase())
+        val passphrase = securityManager.getDatabasePassphrase()
+        val factory = SupportOpenHelperFactory(passphrase)
+
+        val dbFile = context.getDatabasePath("journal_db")
+        if (dbFile.exists()) {
+            try {
+                // Check if the database is unencrypted by trying to open it with standard SQLite
+                val unencryptedDb = android.database.sqlite.SQLiteDatabase.openDatabase(
+                    dbFile.absolutePath,
+                    null,
+                    android.database.sqlite.SQLiteDatabase.OPEN_READONLY
+                )
+                unencryptedDb.close()
+                // If successful, it's unencrypted. Delete it to transition to encrypted.
+                context.deleteDatabase("journal_db")
+            } catch (e: Exception) {
+                // If it fails, it's likely already encrypted or corrupted.
+                // Room's fallbackToDestructiveMigration() will handle corruption.
+            }
+        }
+
         return Room.databaseBuilder(
             context,
             JournalDatabase::class.java,

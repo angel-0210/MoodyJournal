@@ -10,6 +10,7 @@ sealed class Screen(val route: String) {
     object Analytics : Screen("analytics")
     object Calendar : Screen("calendar")
     object Settings : Screen("settings")
+    object Breathing : Screen("breathing")
     object EntryDetail : Screen("entry_detail/{entryId}") {
         fun createRoute(entryId: Long) = "entry_detail/$entryId"
     }

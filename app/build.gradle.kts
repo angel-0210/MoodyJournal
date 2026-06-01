@@ -72,6 +72,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.mp.androidchart)
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.security.crypto)
     implementation(libs.google.generativeai)
     implementation(libs.coil.compose)
     implementation(libs.retrofit)

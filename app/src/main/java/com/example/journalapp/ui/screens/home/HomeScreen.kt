@@ -34,6 +34,7 @@ fun HomeScreen(
     onNavigateToAnalytics: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToCalendar: () -> Unit,
+    onNavigateToBreathing: () -> Unit,
     onEntryClick: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -88,7 +89,8 @@ fun HomeScreen(
                     WellnessDashboard(
                         mood = homeState.dominantMood,
                         stressLevel = homeState.trends?.averageStressLevel?.toInt() ?: 5,
-                        userName = homeState.userName
+                        userName = homeState.userName,
+                        onStartBreathing = onNavigateToBreathing
                     )
                 }
 
