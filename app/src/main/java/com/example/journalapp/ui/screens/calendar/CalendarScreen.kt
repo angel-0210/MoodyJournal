@@ -72,7 +72,6 @@ fun CalendarScreen(
             Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp)) {
                 CloudCard(
                     modifier = Modifier.fillMaxWidth(),
-                    alpha = 0.05f,
                     elevation = 0.dp
                 ) {
                     Box(modifier = Modifier.padding(4.dp)) {

@@ -179,8 +179,7 @@ fun DashboardContent(state: DashboardUiState.Success) {
 @Composable
 fun AnalyticsSummaryCard(count: Int) {
     CloudCard(
-        modifier = Modifier.fillMaxWidth(),
-        alpha = 0.1f
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column {
             Text(
@@ -211,8 +210,7 @@ fun DashboardCard(title: String, content: @Composable () -> Unit) {
             modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
         )
         CloudCard(
-            modifier = Modifier.fillMaxWidth(),
-            alpha = 0.05f
+            modifier = Modifier.fillMaxWidth()
         ) {
             Box(modifier = Modifier.padding(4.dp)) {
                 content()
@@ -238,8 +236,7 @@ fun InsightsSection(insights: List<String>) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             insights.forEach { insight ->
                 CloudCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    alpha = 0.08f
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(

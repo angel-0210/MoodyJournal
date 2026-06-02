@@ -111,7 +111,7 @@ fun EntryDetailScreen(
                     ) {
                         EntryHeader(entry)
 
-                        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.1f) {
+                        CloudCard(modifier = Modifier.fillMaxWidth()) {
                             Text(
                                 text = entry.content,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -234,7 +234,6 @@ fun InsightItem(
 ) {
     CloudCard(
         modifier = modifier,
-        alpha = 0.08f,
         elevation = 0.dp
     ) {
         Column(
@@ -294,7 +293,6 @@ fun SuggestionSection(suggestion: String) {
     if (suggestion.isEmpty()) return
     CloudCard(
         modifier = Modifier.fillMaxWidth(),
-        alpha = 0.12f,
         elevation = 0.dp
     ) {
         Row(verticalAlignment = Alignment.Top) {

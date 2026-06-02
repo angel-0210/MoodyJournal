@@ -18,12 +18,12 @@ fun WellnessDashboard(
     mood: String,
     stressLevel: Int,
     userName: String,
-    onStartBreathing: () -> Unit
+    onStartBreathing: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
     ) {
         Text(
             text = "Welcome back, $userName",

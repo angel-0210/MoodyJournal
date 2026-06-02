@@ -54,7 +54,6 @@ fun CloudBackground(
 fun CloudCard(
     modifier: Modifier = Modifier,
     elevation: Dp = 0.dp,
-    alpha: Float = 0.15f,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val density = LocalDensity.current
@@ -75,7 +74,7 @@ fun CloudCard(
                 ),
                 shape = RoundedCornerShape(24.dp)
             ),
-        color = Color.White.copy(alpha = alpha),
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(24.dp)
     ) {
         Column(
@@ -120,7 +119,7 @@ fun CloudButton(
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = Color.White,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
             )
@@ -141,11 +140,11 @@ fun CloudTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.5f)) },
+        label = { Text(label, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)) },
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.05f)),
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,

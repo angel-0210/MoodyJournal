@@ -72,18 +72,17 @@ fun HistoryScreen(
                 ) {
                     groupedEntries.forEach { (month, entriesInMonth) ->
                         stickyHeader {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Color.Transparent)
-                                    .padding(vertical = 8.dp)
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.background.copy(alpha = 0.95f)
                             ) {
                                 Text(
                                     text = month,
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.outline,
+                                    color = MaterialTheme.colorScheme.primary,
                                     letterSpacing = 2.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(vertical = 12.dp)
                                 )
                             }
                         }

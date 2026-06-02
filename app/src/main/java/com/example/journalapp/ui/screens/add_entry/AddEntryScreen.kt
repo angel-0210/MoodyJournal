@@ -238,14 +238,14 @@ fun RecordingFeedback(spokenText: String, isRecording: Boolean) {
                 .fillMaxWidth()
                 .padding(horizontal = 40.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White.copy(alpha = 0.03f))
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
                 .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = spokenText.ifEmpty { "Waiting for your voice..." },
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
                 fontStyle = if (spokenText.isEmpty()) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal,
                 modifier = Modifier.fillMaxWidth()
@@ -305,7 +305,7 @@ fun MoodIcon(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -
             modifier = Modifier
                 .size(60.dp)
                 .background(
-                    if (isSelected) moodColor.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.03f),
+                    if (isSelected) moodColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                     RoundedCornerShape(18.dp)
                 )
                 .border(

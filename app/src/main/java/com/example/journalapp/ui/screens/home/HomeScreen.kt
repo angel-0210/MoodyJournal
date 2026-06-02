@@ -90,7 +90,8 @@ fun HomeScreen(
                         mood = homeState.dominantMood,
                         stressLevel = homeState.trends?.averageStressLevel?.toInt() ?: 5,
                         userName = homeState.userName,
-                        onStartBreathing = onNavigateToBreathing
+                        onStartBreathing = onNavigateToBreathing,
+                        modifier = Modifier.padding(horizontal = 0.dp) // Resetting potential internal padding
                     )
                 }
 
@@ -195,7 +196,7 @@ fun JournalEntryCard(entry: JournalEntry, onClick: () -> Unit) {
                     .size(12.dp)
                     .offset(y = 4.dp)
                     .background(moodColor, CircleShape)
-                    .border(2.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                    .border(1.5.dp, MaterialTheme.colorScheme.surface.copy(alpha = 0.5f), CircleShape)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {

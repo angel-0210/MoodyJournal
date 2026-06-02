@@ -204,7 +204,7 @@ fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(start = 12.dp, bottom = 12.dp)
         )
-        CloudCard(modifier = Modifier.fillMaxWidth(), alpha = 0.05f, elevation = 0.dp) {
+        CloudCard(modifier = Modifier.fillMaxWidth(), elevation = 0.dp) {
             content()
         }
     }
