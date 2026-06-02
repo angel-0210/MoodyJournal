@@ -1,4 +1,4 @@
-package com.example.journalapp.worker
+package com.example.journalapp.util.worker
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

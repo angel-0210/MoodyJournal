@@ -1,4 +1,4 @@
-package com.example.journalapp.wellness
+package com.example.journalapp.util.wellness
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow

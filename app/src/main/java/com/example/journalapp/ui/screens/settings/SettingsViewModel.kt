@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import androidx.work.*
+import com.example.journalapp.util.worker.ReminderWorker
 import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -77,7 +78,7 @@ class SettingsViewModel @Inject constructor(
 
         val delay = calendar.timeInMillis - System.currentTimeMillis()
 
-        val request = PeriodicWorkRequestBuilder<com.example.journalapp.worker.ReminderWorker>(24, TimeUnit.HOURS)
+        val request = PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .addTag("daily_reminder")
             .build()

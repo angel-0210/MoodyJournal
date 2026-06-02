@@ -45,7 +45,7 @@ import com.example.journalapp.ui.components.CloudBackground
 import com.example.journalapp.ui.components.CloudButton
 import com.example.journalapp.ui.theme.CalmBlue
 import com.example.journalapp.ui.theme.SoftLavender
-import com.example.journalapp.wellness.BreathingPhase
+import com.example.journalapp.util.wellness.BreathingPhase
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
