@@ -305,7 +305,7 @@ fun MoodIcon(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -
             modifier = Modifier
                 .size(60.dp)
                 .background(
-                    if (isSelected) moodColor.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    if (isSelected) moodColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
                     RoundedCornerShape(18.dp)
                 )
                 .border(
@@ -318,7 +318,7 @@ fun MoodIcon(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -
             Icon(
                 icon,
                 contentDescription = name,
-                tint = if (isSelected) moodColor else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f),
+                tint = if (isSelected) moodColor else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
                 modifier = Modifier.size(30.dp)
             )
         }

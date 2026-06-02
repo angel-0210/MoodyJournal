@@ -41,15 +41,26 @@ fun WellnessDashboard(
         Row(modifier = Modifier.fillMaxWidth()) {
             GlassCard(modifier = Modifier.weight(1f)) {
                 Column {
-                    Text("Mood", style = MaterialTheme.typography.labelMedium)
-                    Text(mood, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Mood",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                    )
+                    Text(mood, color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(modifier = Modifier.width(16.dp))
             GlassCard(modifier = Modifier.weight(1f)) {
                 Column {
-                    Text("Stress", style = MaterialTheme.typography.labelMedium)
-                    Text("$stressLevel/10", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Stress",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                    )
+                    Text("$stressLevel/10",
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 }
             }
         }

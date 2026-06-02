@@ -2,7 +2,7 @@ package com.example.journalapp.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +21,7 @@ fun GlassCard(
     val backgroundColor = MaterialTheme.colorScheme.surface
     val borderColor = MaterialTheme.colorScheme.outline
 
-    Box(
+    Column(
         modifier = modifier
             .clip(RoundedCornerShape(24.dp))
             .background(backgroundColor)

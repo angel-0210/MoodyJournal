@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -31,9 +33,10 @@ import io.github.boguszpawlowski.composecalendar.day.DayState
 import io.github.boguszpawlowski.composecalendar.rememberSelectableCalendarState
 import io.github.boguszpawlowski.composecalendar.selection.SelectionMode
 import io.github.boguszpawlowski.composecalendar.selection.SelectionState
+import java.time.format.TextStyle
+import java.util.Locale
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Date
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,13 +77,48 @@ fun CalendarScreen(
                     modifier = Modifier.fillMaxWidth(),
                     elevation = 0.dp
                 ) {
-                    Box(modifier = Modifier.padding(4.dp)) {
-                        SelectableCalendar(
-                            calendarState = calendarState,
-                            dayContent = { dayState ->
-                                MoodDay(dayState, entries)
-                            }
-                        )
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                        Box(modifier = Modifier.padding(4.dp)) {
+                            SelectableCalendar(
+                                calendarState = calendarState,
+                                dayContent = { dayState ->
+                                    MoodDay(dayState, entries)
+                                },
+                                monthHeader = { monthState ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.Center,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        IconButton(onClick = { monthState.currentMonth = monthState.currentMonth.minusMonths(1) }) {
+                                            Icon(Icons.Rounded.ChevronLeft, "Previous", tint = MaterialTheme.colorScheme.onSurface)
+                                        }
+                                        Text(
+                                            text = "${monthState.currentMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${monthState.currentMonth.year}",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.padding(horizontal = 16.dp)
+                                        )
+                                        IconButton(onClick = { monthState.currentMonth = monthState.currentMonth.plusMonths(1) }) {
+                                            Icon(Icons.Rounded.ChevronRight, "Next", tint = MaterialTheme.colorScheme.onSurface)
+                                        }
+                                    }
+                                },
+                                daysOfWeekHeader = { daysOfWeek ->
+                                    Row(modifier = Modifier.fillMaxWidth()) {
+                                        daysOfWeek.forEach { dayOfWeek ->
+                                            Text(
+                                                modifier = Modifier.weight(1f),
+                                                textAlign = TextAlign.Center,
+                                                text = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                                            )
+                                        }
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
                 

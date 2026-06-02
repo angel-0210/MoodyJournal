@@ -35,7 +35,7 @@ fun CloudBackground(
             modifier = Modifier
                 .size(500.dp)
                 .offset(x = (-150).dp, y = (-150).dp)
-                .graphicsLayer(alpha = 0.2f)
+                .graphicsLayer(alpha = 0.12f)
                 .background(Brush.radialGradient(listOf(CalmBlue, Color.Transparent)), shape = CircleShape)
         )
         Box(
@@ -43,7 +43,7 @@ fun CloudBackground(
                 .size(400.dp)
                 .align(Alignment.BottomEnd)
                 .offset(x = 100.dp, y = 100.dp)
-                .graphicsLayer(alpha = 0.15f)
+                .graphicsLayer(alpha = 0.1f)
                 .background(Brush.radialGradient(listOf(SoftLavender, Color.Transparent)), shape = CircleShape)
         )
         content()
@@ -140,11 +140,11 @@ fun CloudTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)) },
+        label = { Text(label, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)) },
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,
