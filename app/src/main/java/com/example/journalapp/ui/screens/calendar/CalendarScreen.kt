@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,13 +34,13 @@ import io.github.boguszpawlowski.composecalendar.day.DayState
 import io.github.boguszpawlowski.composecalendar.rememberSelectableCalendarState
 import io.github.boguszpawlowski.composecalendar.selection.SelectionMode
 import io.github.boguszpawlowski.composecalendar.selection.SelectionState
+import java.time.Instant
 import java.time.format.TextStyle
 import java.util.Locale
 import java.time.LocalDate
 import java.time.ZoneId
 
 @RequiresApi(Build.VERSION_CODES.O)
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarScreen(
     onBack: () -> Unit,
@@ -47,12 +48,27 @@ fun CalendarScreen(
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val entries by viewModel.entries.collectAsState(initial = emptyList())
+    CalendarContent(
+        entries = entries,
+        onBack = onBack,
+        onEntryClick = onEntryClick
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@RequiresApi(Build.VERSION_CODES.O)
+@Composable
+fun CalendarContent(
+    entries: List<JournalEntry>,
+    onBack: () -> Unit,
+    onEntryClick: (Long) -> Unit
+) {
     val calendarState = rememberSelectableCalendarState(initialSelectionMode = SelectionMode.Single)
     val selectedDate = calendarState.selectionState.selection.firstOrNull() ?: LocalDate.now()
     
     val entriesForSelectedDate = remember(selectedDate, entries) {
         entries.filter { 
-            val entryDate = java.time.Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate()
+            val entryDate = Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate()
             entryDate == selectedDate
         }
     }
@@ -61,7 +77,15 @@ fun CalendarScreen(
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Calendar", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Light) },
+                    title = { 
+                        Text(
+                            "Calendar", 
+                            style = MaterialTheme.typography.titleLarge, 
+                            color = MaterialTheme.colorScheme.onBackground, 
+                            fontWeight = FontWeight.Light,
+                            letterSpacing = 1.5.sp
+                        ) 
+                    },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
@@ -188,7 +212,7 @@ fun <T : SelectionState> MoodDay(
     val isToday = date == LocalDate.now()
     
     val entriesForDay = entries.filter { 
-        val entryDate = java.time.Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate()
+        val entryDate = Instant.ofEpochMilli(it.date).atZone(ZoneId.systemDefault()).toLocalDate()
         entryDate == date
     }
 
@@ -236,5 +260,37 @@ fun <T : SelectionState> MoodDay(
                 )
             }
         }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Preview(showBackground = true)
+@Composable
+fun CalendarScreenPreview() {
+    JournalAppTheme {
+        CalendarContent(
+            entries = listOf(
+                JournalEntry(
+                    id = 1,
+                    title = "Happy Day",
+                    content = "Today was a great day!",
+                    mood = "Happy",
+                    date = System.currentTimeMillis(),
+                    emotionTags = "Joy",
+                    moodIntensity = 8
+                ),
+                JournalEntry(
+                    id = 2,
+                    title = "Sad Day",
+                    content = "Feeling a bit down.",
+                    mood = "Sad",
+                    date = System.currentTimeMillis() - 86400000,
+                    emotionTags = "Gloomy",
+                    moodIntensity = 4
+                )
+            ),
+            onBack = {},
+            onEntryClick = {}
+        )
     }
 }

@@ -63,7 +63,7 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
                 Text(
                     text = "Moody Journal",
                     style = MaterialTheme.typography.displayLarge.copy(
-                        color = MaterialTheme.colorScheme.onSecondary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Light,
                         letterSpacing = 4.sp
                     )
@@ -72,7 +72,7 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
                 Text(
                     text = "Your Emotions, Cloud-Simplified",
                     style = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                         letterSpacing = 1.sp
                     )
                 )

@@ -38,8 +38,11 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.ui.components.CloudBackground
 import com.example.journalapp.ui.components.CloudButton
@@ -48,7 +51,6 @@ import com.example.journalapp.ui.theme.SoftLavender
 import com.example.journalapp.util.wellness.BreathingPhase
 import kotlinx.coroutines.delay
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BreathingScreen(
     onNavigateBack: () -> Unit,
@@ -57,14 +59,42 @@ fun BreathingScreen(
     val currentPhase by viewModel.currentPhase.collectAsState()
     val isExercising by viewModel.isExercising.collectAsState()
 
+    BreathingContent(
+        currentPhase = currentPhase,
+        isExercising = isExercising,
+        onToggleExercise = { viewModel.toggleExercise() },
+        onNavigateBack = onNavigateBack
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BreathingContent(
+    currentPhase: BreathingPhase,
+    isExercising: Boolean,
+    onToggleExercise: () -> Unit,
+    onNavigateBack: () -> Unit
+) {
     CloudBackground {
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Box Breathing", fontWeight = FontWeight.Light) },
+                    title = { 
+                        Text(
+                            "Box Breathing", 
+                            style = MaterialTheme.typography.titleLarge, 
+                            color = MaterialTheme.colorScheme.onBackground, 
+                            fontWeight = FontWeight.Light,
+                            letterSpacing = 1.5.sp
+                        ) 
+                    },
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack, 
+                                contentDescription = "Back",
+                                tint = MaterialTheme.colorScheme.onBackground
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
@@ -104,7 +134,7 @@ fun BreathingScreen(
                 Spacer(modifier = Modifier.height(100.dp))
 
                 CloudButton(
-                    onClick = { viewModel.toggleExercise() },
+                    onClick = onToggleExercise,
                     text = if (isExercising) "Stop" else "Start Exercise",
                     modifier = Modifier.padding(horizontal = 48.dp)
                 )
@@ -115,7 +145,7 @@ fun BreathingScreen(
 
 @Composable
 fun BreathingCircle(phase: BreathingPhase, isExercising: Boolean) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
     val strokeWidthPx = with(density) { 2.dp.toPx() }
 
     var timeLeft by remember(phase, isExercising) { mutableIntStateOf(4) }
@@ -185,5 +215,18 @@ fun BreathingCircle(phase: BreathingPhase, isExercising: Boolean) {
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BreathingExercisePreview(){
+    MaterialTheme {
+        BreathingContent(
+            currentPhase = BreathingPhase.Inhale,
+            isExercising = false,
+            onToggleExercise = {},
+            onNavigateBack = {}
+        )
     }
 }

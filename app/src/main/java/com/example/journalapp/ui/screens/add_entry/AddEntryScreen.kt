@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.ui.components.*
 import com.example.journalapp.ui.theme.*
+import com.example.journalapp.util.SpeechState
+import androidx.compose.ui.tooling.preview.Preview
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -43,9 +45,44 @@ fun AddEntryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val speechState by viewModel.speechState.collectAsState()
-    val scrollState = rememberScrollState()
 
     val permissionState = rememberPermissionState(permission = Manifest.permission.RECORD_AUDIO)
+
+    AddEntryContent(
+        uiState = uiState,
+        speechState = speechState,
+        onBack = onBack,
+        onSave = { viewModel.saveEntry(onBack) },
+        onRecordClick = {
+            if (speechState.isSpeaking) {
+                viewModel.stopListening()
+            } else {
+                if (permissionState.status.isGranted) {
+                    viewModel.startListening()
+                } else {
+                    permissionState.launchPermissionRequest()
+                }
+            }
+        },
+        onTitleChange = viewModel::onTitleChange,
+        onContentChange = viewModel::onContentChange,
+        onMoodChange = viewModel::onMoodChange
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddEntryContent(
+    uiState: AddEntryUiState,
+    speechState: SpeechState,
+    onBack: () -> Unit,
+    onSave: () -> Unit,
+    onRecordClick: () -> Unit,
+    onTitleChange: (String) -> Unit,
+    onContentChange: (String) -> Unit,
+    onMoodChange: (String) -> Unit
+) {
+    val scrollState = rememberScrollState()
 
     CloudBackground {
         Scaffold(
@@ -66,7 +103,7 @@ fun AddEntryScreen(
                         }
                     },
                     actions = {
-                        TextButton(onClick = { viewModel.saveEntry(onBack) }) {
+                        TextButton(onClick = onSave) {
                             Text("Save", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
                         }
                     },
@@ -92,17 +129,7 @@ fun AddEntryScreen(
 
                 RecordingButton(
                     isRecording = speechState.isSpeaking,
-                    onClick = {
-                        if (speechState.isSpeaking) {
-                            viewModel.stopListening()
-                        } else {
-                            if (permissionState.status.isGranted) {
-                                viewModel.startListening()
-                            } else {
-                                permissionState.launchPermissionRequest()
-                            }
-                        }
-                    }
+                    onClick = onRecordClick
                 )
 
                 Spacer(modifier = Modifier.height(40.dp))
@@ -121,7 +148,7 @@ fun AddEntryScreen(
                 ) {
                     MoodSelectionSection(
                         selectedMood = uiState.mood,
-                        onMoodSelected = viewModel::onMoodChange
+                        onMoodSelected = onMoodChange
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
@@ -137,7 +164,7 @@ fun AddEntryScreen(
 
                     CloudTextField(
                         value = uiState.title,
-                        onValueChange = viewModel::onTitleChange,
+                        onValueChange = onTitleChange,
                         label = "Title (Optional)"
                     )
 
@@ -145,7 +172,7 @@ fun AddEntryScreen(
 
                     CloudTextField(
                         value = uiState.content,
-                        onValueChange = viewModel::onContentChange,
+                        onValueChange = onContentChange,
                         label = "What's on your mind?",
                         modifier = Modifier.heightIn(min = 180.dp)
                     )
@@ -328,6 +355,50 @@ fun MoodIcon(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -
             style = MaterialTheme.typography.labelMedium,
             color = if (isSelected) moodColor else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f),
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Default State")
+@Composable
+fun AddEntryScreenPreview() {
+    JournalAppTheme {
+        AddEntryContent(
+            uiState = AddEntryUiState(
+                title = "A Peaceful Morning",
+                content = "Today I woke up feeling very refreshed and ready to take on the world.",
+                mood = "Happy"
+            ),
+            speechState = SpeechState(
+                spokenText = "I am feeling great today",
+                isSpeaking = false
+            ),
+            onBack = {},
+            onSave = {},
+            onRecordClick = {},
+            onTitleChange = {},
+            onContentChange = {},
+            onMoodChange = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Recording State")
+@Composable
+fun AddEntryScreenRecordingPreview() {
+    JournalAppTheme {
+        AddEntryContent(
+            uiState = AddEntryUiState(),
+            speechState = SpeechState(
+                spokenText = "I'm thinking about...",
+                isSpeaking = true
+            ),
+            onBack = {},
+            onSave = {},
+            onRecordClick = {},
+            onTitleChange = {},
+            onContentChange = {},
+            onMoodChange = {}
         )
     }
 }

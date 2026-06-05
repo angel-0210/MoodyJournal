@@ -64,18 +64,24 @@ fun LoginScreen(
                 CloudCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "Welcome Back",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontWeight = FontWeight.Light
-                    )
-                    
-                    Text(
-                        text = "Your journey of self-discovery continues",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Welcome Back",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontWeight = FontWeight.Light
+                        )
+                        
+                        Text(
+                            text = "Your journey of self-discovery continues",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
                     
                     Spacer(modifier = Modifier.height(40.dp))
                     
