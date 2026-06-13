@@ -70,7 +70,7 @@ fun LockScreen(
                     Icons.Rounded.Lock,
                     contentDescription = null,
                     modifier = Modifier.size(56.dp),
-                    tint = MaterialTheme.colorScheme.outline
+                    tint = MaterialTheme.colorScheme.surface
                 )
             }
             
@@ -83,13 +83,13 @@ fun LockScreen(
                 Text(
                     "Security First",
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSecondary
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 
                 Text(
                     "Authenticate to access your private journal entries and secure reflections.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSecondary.copy(alpha = 0.6f),
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 
@@ -107,7 +107,7 @@ fun LockScreen(
                     onClick = { /* Fallback to PIN/Password */ },
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
-                    Text("Use Secret Pin", color = MaterialTheme.colorScheme.outline, style = MaterialTheme.typography.labelMedium)
+                    Text("Use Secret Pin", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
