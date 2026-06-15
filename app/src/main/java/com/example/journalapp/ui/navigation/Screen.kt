@@ -11,6 +11,7 @@ sealed class Screen(val route: String) {
     object Calendar : Screen("calendar")
     object Settings : Screen("settings")
     object Breathing : Screen("breathing")
+    object AiCoach : Screen("ai_coach")
     object EntryDetail : Screen("entry_detail/{entryId}") {
         fun createRoute(entryId: Long) = "entry_detail/$entryId"
     }

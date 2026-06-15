@@ -35,6 +35,7 @@ fun HomeScreen(
     onNavigateToSettings: () -> Unit,
     onNavigateToCalendar: () -> Unit,
     onNavigateToBreathing: () -> Unit,
+    onNavigateToAiCoach: () -> Unit,
     onEntryClick: (Long) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -91,6 +92,7 @@ fun HomeScreen(
                         stressLevel = homeState.trends?.averageStressLevel?.toInt() ?: 5,
                         userName = homeState.userName,
                         onStartBreathing = onNavigateToBreathing,
+                        onStartAiCoach = onNavigateToAiCoach,
                         modifier = Modifier.padding(horizontal = 0.dp) // Resetting potential internal padding
                     )
                 }

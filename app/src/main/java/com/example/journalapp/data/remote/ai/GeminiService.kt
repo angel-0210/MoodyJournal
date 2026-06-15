@@ -107,6 +107,18 @@ class GeminiService @Inject constructor(
             )
         }
     }
+
+    suspend fun generateResponse(prompt: String): String = withContext(Dispatchers.IO) {
+        if (BuildConfig.GEMINI_API_KEY.isBlank() || BuildConfig.GEMINI_API_KEY == "TODO") {
+            return@withContext "I'm here to listen, but I need an API key to provide personalized guidance."
+        }
+        try {
+            val response = generativeModel.generateContent(prompt)
+            response.text ?: "I'm not sure how to respond to that, but I'm here for you."
+        } catch (e: Exception) {
+            "I'm here for you, even if I'm having a bit of trouble connecting right now."
+        }
+    }
 }
 
 @Serializable

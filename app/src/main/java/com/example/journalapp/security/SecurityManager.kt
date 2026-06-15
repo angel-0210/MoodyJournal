@@ -43,7 +43,24 @@ class SecurityManager @Inject constructor(
         }
     }
 
+    fun savePin(pin: String) {
+        sharedPreferences.edit().putString(PIN_KEY, pin).apply()
+    }
+
+    fun getPin(): String? {
+        return sharedPreferences.getString(PIN_KEY, null)
+    }
+
+    fun verifyPin(pin: String): Boolean {
+        return getPin() == pin
+    }
+
+    fun hasPin(): Boolean {
+        return getPin() != null
+    }
+
     companion object {
         private const val DB_PASSPHRASE_KEY = "db_passphrase"
+        private const val PIN_KEY = "user_pin"
     }
 }

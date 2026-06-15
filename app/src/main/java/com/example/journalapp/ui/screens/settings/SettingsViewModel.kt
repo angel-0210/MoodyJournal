@@ -20,17 +20,26 @@ import com.example.journalapp.util.worker.ReminderWorker
 import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import com.example.journalapp.security.SecurityManager
 import java.io.File
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val preferencesManager: PreferencesManager,
     private val repository: JournalRepository,
+    private val securityManager: SecurityManager,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     val isBiometricEnabled: StateFlow<Boolean> = preferencesManager.isBiometricEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    
+    val hasPin: StateFlow<Boolean> = MutableStateFlow(securityManager.hasPin())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), securityManager.hasPin())
+
+    fun updatePin(pin: String) {
+        securityManager.savePin(pin)
+    }
 
     val reminderTime: StateFlow<String> = preferencesManager.reminderTime
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "20:00")

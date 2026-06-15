@@ -13,12 +13,20 @@ class AiCoachManager @Inject constructor(
     fun getCoachResponse(userMessage: String, moodContext: String): Flow<AiCoachState> = flow {
         emit(AiCoachState.Loading)
         try {
-            // In a real implementation, we'd add a specialized method to GeminiService
-            // For now, we'll use a placeholder or expand GeminiService later
-            val response = "I hear that you're feeling $moodContext. It's completely valid to feel this way. How can I support you today?"
+            val prompt = """
+                You are a supportive and empathetic AI Wellness Coach. 
+                The user is currently feeling $moodContext.
+                User says: "$userMessage"
+                
+                Provide a short (2-3 sentences), encouraging, and mindful response that helps them process their feelings.
+                Focus on emotional intelligence and validation.
+            """.trimIndent()
+            
+            // Re-using analyzeSentiment's model for now, but we could add a dedicated chat method
+            val response = geminiService.generateResponse(prompt)
             emit(AiCoachState.Success(response))
         } catch (e: Exception) {
-            emit(AiCoachState.Error(e.message ?: "Unknown error"))
+            emit(AiCoachState.Error(e.message ?: "I'm here for you, but I'm having trouble connecting right now."))
         }
     }
 }

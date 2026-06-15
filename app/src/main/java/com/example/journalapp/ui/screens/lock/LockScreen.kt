@@ -1,30 +1,23 @@
 package com.example.journalapp.ui.screens.lock
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.security.BiometricAuthManager
 import com.example.journalapp.ui.components.CloudBackground
 import com.example.journalapp.ui.components.CloudButton
@@ -33,16 +26,18 @@ import com.example.journalapp.ui.components.CloudCard
 @Composable
 fun LockScreen(
     biometricAuthManager: BiometricAuthManager,
-    onAuthenticated: () -> Unit
+    onAuthenticated: () -> Unit,
+    viewModel: LockViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
 
     fun authenticate() {
         if (context is FragmentActivity) {
             biometricAuthManager.showBiometricPrompt(
                 activity = context,
                 onSuccess = onAuthenticated,
-                onError = { /* Handle error or show fallback */ }
+                onError = { viewModel.togglePinEntry() }
             )
         }
     }
@@ -93,7 +88,40 @@ fun LockScreen(
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 
-                Spacer(modifier = Modifier.height(48.dp))
+                Spacer(modifier = Modifier.height(32.dp))
+
+                if (uiState.showPinEntry) {
+                    OutlinedTextField(
+                        value = uiState.pin,
+                        onValueChange = {
+                            viewModel.onPinChange(it)
+                            if (it.length == 4) {
+                                if (viewModel.verifyPin()) {
+                                    onAuthenticated()
+                                }
+                            }
+                        },
+                        label = { Text("Enter 4-digit PIN") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        isError = uiState.isError,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            errorContainerColor = Color.Transparent
+                        )
+                    )
+                    if (uiState.isError) {
+                        Text(
+                            "Invalid PIN",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
                 
                 CloudButton(
                     onClick = { authenticate() },
@@ -104,10 +132,14 @@ fun LockScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 
                 TextButton(
-                    onClick = { /* Fallback to PIN/Password */ },
+                    onClick = { viewModel.togglePinEntry() },
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
-                    Text("Use Secret Pin", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        if (uiState.showPinEntry) "Cancel PIN" else "Use Secret Pin",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelMedium
+                    )
                 }
             }
         }

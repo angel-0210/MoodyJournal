@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -20,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -102,6 +105,24 @@ fun SettingsScreen(
                             )
                         }
                     )
+                    
+                    var showPinDialog by remember { mutableStateOf(false) }
+                    SettingsItem(
+                        title = "Secret PIN",
+                        subtitle = "Fallback security method",
+                        icon = Icons.Rounded.Password,
+                        onClick = { showPinDialog = true }
+                    )
+                    
+                    if (showPinDialog) {
+                        PinSetupDialog(
+                            onPinSet = { pin ->
+                                viewModel.updatePin(pin)
+                                showPinDialog = false
+                            },
+                            onDismiss = { showPinDialog = false }
+                        )
+                    }
                 }
                 
                 SettingsGroup(title = "System") {
@@ -298,6 +319,72 @@ fun TimePickerOverlay(
                     timeSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                 )
             )
+        }
+    )
+}
+
+@Composable
+fun PinSetupDialog(
+    onPinSet: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var pin by remember { mutableStateOf("") }
+    var confirmPin by remember { mutableStateOf("") }
+    var isConfirmStage by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (isConfirmStage) "Confirm PIN" else "Set Secret PIN") },
+        text = {
+            Column {
+                Text(
+                    if (isConfirmStage) "Please re-enter your 4-digit PIN." else "Enter a 4-digit PIN for fallback security.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                OutlinedTextField(
+                    value = if (isConfirmStage) confirmPin else pin,
+                    onValueChange = {
+                        if (it.length <= 4 && it.all { c -> c.isDigit() }) {
+                            if (isConfirmStage) confirmPin = it else pin = it
+                            error = null
+                        }
+                    },
+                    label = { Text("4-Digit PIN") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    isError = error != null,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (error != null) {
+                    Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (isConfirmStage) {
+                    if (pin == confirmPin && pin.length == 4) {
+                        onPinSet(pin)
+                    } else {
+                        error = "PINs do not match"
+                    }
+                } else {
+                    if (pin.length == 4) {
+                        isConfirmStage = true
+                    } else {
+                        error = "PIN must be 4 digits"
+                    }
+                }
+            }) {
+                Text(if (isConfirmStage) "Save" else "Next")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
         }
     )
 }

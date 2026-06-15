@@ -19,6 +19,7 @@ fun WellnessDashboard(
     stressLevel: Int,
     userName: String,
     onStartBreathing: () -> Unit,
+    onStartAiCoach: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -72,5 +73,19 @@ fun WellnessDashboard(
             text = "Daily Breathing Exercise",
             modifier = Modifier.fillMaxWidth()
         )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onStartAiCoach,
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.primary
+            ),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+        ) {
+            Text("Talk to AI Wellness Coach", style = MaterialTheme.typography.labelLarge)
+        }
     }
 }
