@@ -66,7 +66,6 @@ object AppModule {
         )
         .openHelperFactory(factory)
         .addMigrations(MIGRATION_2_3)
-        .fallbackToDestructiveMigration()
         .build()
     }
 
