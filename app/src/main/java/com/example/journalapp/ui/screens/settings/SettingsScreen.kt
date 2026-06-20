@@ -181,6 +181,21 @@ fun SettingsScreen(
                         tint = MoodAngry
                     )
                 }
+
+                SettingsGroup(title = "Legal") {
+                    SettingsItem(
+                        title = "Privacy Policy",
+                        subtitle = "How we handle your voice & data",
+                        icon = Icons.Rounded.PrivacyTip,
+                        onClick = { /* Open Privacy Policy Link */ }
+                    )
+                    SettingsItem(
+                        title = "Terms of Service",
+                        subtitle = "App usage agreements",
+                        icon = Icons.Rounded.Description,
+                        onClick = { /* Open Terms Link */ }
+                    )
+                }
                 
                 Spacer(modifier = Modifier.height(40.dp))
             }

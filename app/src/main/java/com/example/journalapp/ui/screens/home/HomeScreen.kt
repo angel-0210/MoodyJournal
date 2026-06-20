@@ -47,7 +47,7 @@ fun HomeScreen(
                 CenterAlignedTopAppBar(
                     title = {
                         Text(
-                            "Journal",
+                            "Voice Journal",
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                             fontWeight = FontWeight.Light,
@@ -73,7 +73,9 @@ fun HomeScreen(
             floatingActionButton = {
                 AnimatedFab(
                     extended = true,
-                    onClick = onAddEntry
+                    onClick = onAddEntry,
+                    icon = Icons.Rounded.Mic,
+                    text = "Voice Journal"
                 )
             },
             floatingActionButtonPosition = FabPosition.End,
@@ -228,12 +230,29 @@ fun JournalEntryCard(entry: JournalEntry, onClick: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = entry.content,
+                    text = entry.aiSummary.ifEmpty { entry.content },
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                 )
+                if (entry.aiSummary.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            "AI Summarized",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                        )
+                    }
+                }
             }
             Icon(
                 Icons.Rounded.ChevronRight,

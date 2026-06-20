@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.journalapp.data.local.entity.JournalEntry
+import com.example.journalapp.data.remote.ai.GeminiService
+import com.example.journalapp.data.remote.ai.SentimentResult
 import com.example.journalapp.domain.repository.JournalRepository
 import com.example.journalapp.util.SpeechToTextParser
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,13 +20,17 @@ import javax.inject.Inject
 @HiltViewModel
 class AddEntryViewModel @Inject constructor(
     application: Application,
-    private val repository: JournalRepository
+    private val repository: JournalRepository,
+    private val geminiService: GeminiService
 ) : AndroidViewModel(application) {
 
     private val speechParser = SpeechToTextParser(application)
 
     private val _uiState = MutableStateFlow(AddEntryUiState())
     val uiState = _uiState.asStateFlow()
+
+    private val _aiPreview = MutableStateFlow<SentimentResult?>(null)
+    val aiPreview = _aiPreview.asStateFlow()
 
     val speechState = speechParser.state
 
@@ -53,8 +59,28 @@ class AddEntryViewModel @Inject constructor(
         // Append spoken text to content when stopped
         val currentSpoken = speechState.value.spokenText
         if (currentSpoken.isNotEmpty()) {
-            _uiState.update {
-                it.copy(content = if (it.content.isEmpty()) currentSpoken else "${it.content} $currentSpoken")
+            val newContent = if (_uiState.value.content.isEmpty()) currentSpoken else "${_uiState.value.content} $currentSpoken"
+            _uiState.update { it.copy(content = newContent) }
+            analyzeContent(newContent)
+        }
+    }
+
+    private fun analyzeContent(content: String) {
+        if (content.isBlank()) return
+        
+        viewModelScope.launch {
+            _uiState.update { it.copy(isAiAnalyzing = true) }
+            try {
+                val result = geminiService.analyzeSentiment(content)
+                _aiPreview.value = result
+                // Auto-update mood if AI is confident
+                if (result.mood != "Error") {
+                    _uiState.update { it.copy(mood = result.mood) }
+                }
+            } catch (e: Exception) {
+                // Ignore errors for preview
+            } finally {
+                _uiState.update { it.copy(isAiAnalyzing = false) }
             }
         }
     }
@@ -85,5 +111,6 @@ data class AddEntryUiState(
     val mood: String = "Neutral",
     val moodIntensity: Int = 5,
     val isLoading: Boolean = false,
+    val isAiAnalyzing: Boolean = false,
     val error: String? = null
 )

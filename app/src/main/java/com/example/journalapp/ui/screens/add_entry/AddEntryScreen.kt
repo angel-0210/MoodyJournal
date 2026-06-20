@@ -32,6 +32,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.journalapp.ui.components.*
 import com.example.journalapp.ui.theme.*
 import com.example.journalapp.util.SpeechState
+import com.example.journalapp.data.remote.ai.SentimentResult
 import androidx.compose.ui.tooling.preview.Preview
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -45,12 +46,14 @@ fun AddEntryScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val speechState by viewModel.speechState.collectAsState()
+    val aiPreview by viewModel.aiPreview.collectAsState()
 
     val permissionState = rememberPermissionState(permission = Manifest.permission.RECORD_AUDIO)
 
     AddEntryContent(
         uiState = uiState,
         speechState = speechState,
+        aiPreview = aiPreview,
         onBack = onBack,
         onSave = { viewModel.saveEntry(onBack) },
         onRecordClick = {
@@ -75,6 +78,7 @@ fun AddEntryScreen(
 fun AddEntryContent(
     uiState: AddEntryUiState,
     speechState: SpeechState,
+    aiPreview: com.example.journalapp.data.remote.ai.SentimentResult?,
     onBack: () -> Unit,
     onSave: () -> Unit,
     onRecordClick: () -> Unit,
@@ -90,7 +94,7 @@ fun AddEntryContent(
                 CenterAlignedTopAppBar(
                     title = { 
                         Text(
-                            "New Reflection", 
+                            "Voice Journal", 
                             style = MaterialTheme.typography.titleLarge, 
                             color = MaterialTheme.colorScheme.onBackground, 
                             fontWeight = FontWeight.Light,
@@ -103,8 +107,12 @@ fun AddEntryContent(
                         }
                     },
                     actions = {
-                        TextButton(onClick = onSave) {
-                            Text("Save", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
+                        if (uiState.isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        } else {
+                            TextButton(onClick = onSave) {
+                                Text("Save", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
+                            }
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -139,6 +147,16 @@ fun AddEntryContent(
                     isRecording = speechState.isSpeaking
                 )
 
+                if (uiState.isAiAnalyzing) {
+                    Spacer(modifier = Modifier.height(24.dp))
+                    AiAnalyzingIndicator()
+                }
+
+                aiPreview?.let { preview ->
+                    Spacer(modifier = Modifier.height(32.dp))
+                    AiAnalysisPreviewCard(preview = preview)
+                }
+
                 Spacer(modifier = Modifier.height(32.dp))
 
                 GlassCard(
@@ -154,7 +172,7 @@ fun AddEntryContent(
                     Spacer(modifier = Modifier.height(32.dp))
 
                     Text(
-                        text = "Refining thoughts",
+                        text = "Your Reflection",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                         fontWeight = FontWeight.SemiBold
@@ -179,6 +197,85 @@ fun AddEntryContent(
                 }
 
                 Spacer(modifier = Modifier.height(40.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun AiAnalyzingIndicator() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Icon(
+            Icons.Rounded.AutoAwesome,
+            contentDescription = null,
+            modifier = Modifier.size(16.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            "AI is listening and learning...",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AiAnalysisPreviewCard(preview: SentimentResult) {
+    GlassCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    "AI Insight",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            Text(
+                text = preview.summary,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+            )
+            
+            if (preview.tags.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    preview.tags.forEach { tag ->
+                        SuggestionChip(
+                            onClick = { },
+                            label = { Text(tag, fontSize = 10.sp) },
+                            colors = SuggestionChipDefaults.suggestionChipColors(
+                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
+                            )
+                        )
+                    }
+                }
             }
         }
     }
@@ -373,6 +470,7 @@ fun AddEntryScreenPreview() {
                 spokenText = "I am feeling great today",
                 isSpeaking = false
             ),
+            aiPreview = null,
             onBack = {},
             onSave = {},
             onRecordClick = {},
@@ -393,6 +491,7 @@ fun AddEntryScreenRecordingPreview() {
                 spokenText = "I'm thinking about...",
                 isSpeaking = true
             ),
+            aiPreview = null,
             onBack = {},
             onSave = {},
             onRecordClick = {},
