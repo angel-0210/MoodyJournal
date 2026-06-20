@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.*
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,13 +21,24 @@ class GeminiService @Inject constructor(
 
     private val generativeModel by lazy {
         GenerativeModel(
-            modelName = "gemini-1.5-flash",
+            modelName = "gemini-2.5-flash",
             apiKey = BuildConfig.GEMINI_API_KEY,
             generationConfig = generationConfig {
                 responseMimeType = "application/json"
             },
             systemInstruction = content {
                 text("You are a helpful assistant that analyzes journal entries. You always respond with valid JSON objects matching the requested schema.")
+            },
+            requestOptions = RequestOptions(apiVersion = "v1beta")
+        )
+    }
+
+    private val chatModel by lazy {
+        GenerativeModel(
+            modelName = "gemini-2.5-flash",
+            apiKey = BuildConfig.GEMINI_API_KEY,
+            systemInstruction = content {
+                text("You are a supportive and empathetic AI Wellness Coach. Provide encouraging, mindful, and short responses. Speak directly to the user as a human-like companion. Do NOT respond in JSON format.")
             },
             requestOptions = RequestOptions(apiVersion = "v1beta")
         )
@@ -113,8 +124,21 @@ class GeminiService @Inject constructor(
             return@withContext "I'm here to listen, but I need an API key to provide personalized guidance."
         }
         try {
-            val response = generativeModel.generateContent(prompt)
-            response.text ?: "I'm not sure how to respond to that, but I'm here for you."
+            val response = chatModel.generateContent(prompt)
+            val responseText = response.text ?: return@withContext "I'm not sure how to respond to that, but I'm here for you."
+            
+            // If the model still returns JSON (due to system instruction or other bias), parse it
+            if (responseText.trim().startsWith("{") && responseText.contains("\"response\"")) {
+                try {
+                    val jsonElement = json.parseToJsonElement(responseText)
+                    val extracted = jsonElement.jsonObject["response"]?.jsonPrimitive?.content
+                    if (extracted != null) return@withContext extracted
+                } catch (e: Exception) {
+                    // Fallback to original text if parsing fails
+                }
+            }
+            
+            responseText
         } catch (e: Exception) {
             "I'm here for you, even if I'm having a bit of trouble connecting right now."
         }
