@@ -1,6 +1,9 @@
 package com.example.journalapp.ui.screens.home.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -11,21 +14,69 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.journalapp.ui.components.CloudButton
 import com.example.journalapp.ui.components.GlassCard
+import com.example.journalapp.ui.theme.MoodAngry
 import com.example.journalapp.ui.theme.WellnessGradient
+
+@Composable
+fun BurnoutAlertCard(onAction: () -> Unit) {
+    Surface(
+        onClick = onAction,
+        color = MoodAngry.copy(alpha = 0.1f),
+        shape = RoundedCornerShape(20.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MoodAngry.copy(alpha = 0.3f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(MoodAngry.copy(alpha = 0.2f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Icons.Rounded.Warning, contentDescription = null, tint = MoodAngry, modifier = Modifier.size(20.dp))
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Burnout Risk Detected",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MoodAngry,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    "You've shown signs of high stress lately. Take a moment for yourself.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MoodAngry.copy(alpha = 0.8f)
+                )
+            }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MoodAngry.copy(alpha = 0.4f))
+        }
+    }
+}
 
 @Composable
 fun WellnessDashboard(
     mood: String,
     stressLevel: Int,
     userName: String,
+    modifier: Modifier = Modifier,
+    burnoutAlert: Boolean = false,
     onStartBreathing: () -> Unit,
-    onStartAiCoach: () -> Unit,
-    modifier: Modifier = Modifier
+    onStartAiCoach: () -> Unit
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
     ) {
+        if (burnoutAlert) {
+            BurnoutAlertCard(onStartAiCoach)
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
         Text(
             text = "Welcome back, $userName",
             style = MaterialTheme.typography.headlineMedium,
@@ -33,7 +84,7 @@ fun WellnessDashboard(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Your emotional resilience is high today.",
+            text = if (burnoutAlert) "Let's focus on recovery today." else "Your emotional resilience is high today.",
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
         )

@@ -260,6 +260,13 @@ fun AiAnalysisPreviewCard(preview: SentimentResult) {
                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
             )
             
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                SentimentBadge(score = preview.sentimentScore)
+                BurnoutBadge(risk = preview.burnoutRisk)
+            }
+            
             if (preview.tags.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(12.dp))
                 FlowRow(
@@ -453,6 +460,65 @@ fun MoodIcon(name: String, icon: ImageVector, isSelected: Boolean, onClick: () -
             color = if (isSelected) moodColor else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f),
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
         )
+    }
+}
+
+@Composable
+fun SentimentBadge(score: Float) {
+    val color = when {
+        score >= 0.7f -> MoodHappy
+        score <= 0.3f -> MoodSad
+        else -> MoodNeutral
+    }
+    Surface(
+        color = color.copy(alpha = 0.1f),
+        shape = CircleShape,
+        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.size(8.dp).background(color, CircleShape))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Sentiment: ${(score * 100).toInt()}%",
+                style = MaterialTheme.typography.labelMedium,
+                color = color
+            )
+        }
+    }
+}
+
+@Composable
+fun BurnoutBadge(risk: Int) {
+    val color = when {
+        risk >= 7 -> MoodAngry
+        risk >= 4 -> MoodAnxious
+        else -> MoodHappy
+    }
+    Surface(
+        color = color.copy(alpha = 0.1f),
+        shape = CircleShape,
+        border = androidx.compose.foundation.BorderStroke(1.dp, color.copy(alpha = 0.5f))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Rounded.Whatshot,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                tint = color
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Burnout Risk: $risk/10",
+                style = MaterialTheme.typography.labelMedium,
+                color = color
+            )
+        }
     }
 }
 

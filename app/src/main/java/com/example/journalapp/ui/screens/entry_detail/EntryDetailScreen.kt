@@ -20,10 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -227,6 +224,26 @@ fun InsightSection(entry: JournalEntry) {
                 value = "${entry.moodIntensity}/10",
                 icon = Icons.Rounded.Psychology,
                 accentColor = MaterialTheme.colorScheme.primary
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            InsightItem(
+                modifier = Modifier.weight(1f),
+                label = "Sentiment",
+                value = "${(entry.sentimentScore * 100).toInt()}%",
+                icon = Icons.Rounded.BarChart,
+                accentColor = if (entry.sentimentScore >= 0.7f) MoodHappy else if (entry.sentimentScore <= 0.3f) MoodSad else MoodNeutral
+            )
+            InsightItem(
+                modifier = Modifier.weight(1f),
+                label = "Burnout Risk",
+                value = "${entry.burnoutRisk}/10",
+                icon = Icons.Rounded.Whatshot,
+                accentColor = if (entry.burnoutRisk >= 7) MoodAngry else if (entry.burnoutRisk >= 4) MoodAnxious else MoodHappy
             )
         }
     }

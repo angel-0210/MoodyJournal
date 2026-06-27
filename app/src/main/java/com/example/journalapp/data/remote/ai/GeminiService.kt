@@ -27,7 +27,11 @@ class GeminiService @Inject constructor(
                 responseMimeType = "application/json"
             },
             systemInstruction = content {
-                text("You are a helpful assistant that analyzes journal entries. You always respond with valid JSON objects matching the requested schema.")
+                text("""
+                    You are a professional Mental Wellness AI specializing in journal analysis. 
+                    Your goal is to provide deep emotional insights, detect signs of burnout, and offer actionable wellness suggestions.
+                    Always respond with a valid JSON object. Be precise with the sentiment score (0.0 to 1.0) and burnout risk (1 to 10).
+                """.trimIndent())
             },
             requestOptions = RequestOptions(apiVersion = "v1beta")
         )
@@ -38,7 +42,13 @@ class GeminiService @Inject constructor(
             modelName = "gemini-2.5-flash",
             apiKey = BuildConfig.GEMINI_API_KEY,
             systemInstruction = content {
-                text("You are a supportive and empathetic AI Wellness Coach. Provide encouraging, mindful, and short responses. Speak directly to the user as a human-like companion. Do NOT respond in JSON format.")
+                text("""
+                    You are a supportive and empathetic AI Wellness Coach. 
+                    Provide encouraging, mindful, and short responses (under 3 sentences). 
+                    Speak directly to the user as a human-like companion. 
+                    If the user expresses severe distress or self-harm, gently provide resources like the National Suicide Prevention Lifeline.
+                    Do NOT respond in JSON format.
+                """.trimIndent())
             },
             requestOptions = RequestOptions(apiVersion = "v1beta")
         )

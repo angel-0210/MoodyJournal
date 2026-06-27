@@ -37,6 +37,7 @@ class JournalRepositoryImpl @Inject constructor(
             aiSuggestions = if (aiResult.suggestions.isNotEmpty()) aiResult.suggestions.joinToString("\n") else "",
             aiSummary = aiResult.summary,
             sentimentScore = aiResult.sentimentScore,
+            burnoutRisk = aiResult.burnoutRisk,
             emotionTags = if (aiResult.tags.isNotEmpty()) aiResult.tags.joinToString(",") else ""
         )
         journalDao.insertEntry(entry)

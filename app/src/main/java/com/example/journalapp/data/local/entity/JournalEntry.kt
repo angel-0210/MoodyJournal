@@ -17,6 +17,7 @@ data class JournalEntry(
     val aiSuggestions: String = "",
     val aiSummary: String = "",
     val sentimentScore: Float = 0f,
+    val burnoutRisk: Int = 0,
     val isFavorite: Boolean = false,
     val attachmentsJson: String = "[]", // List of attachment paths or metadata
     val emotionTags: String, // Comma-separated or JSON

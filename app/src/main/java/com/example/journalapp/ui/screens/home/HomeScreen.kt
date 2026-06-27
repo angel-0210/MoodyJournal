@@ -93,6 +93,7 @@ fun HomeScreen(
                         mood = homeState.dominantMood,
                         stressLevel = homeState.trends?.averageStressLevel?.toInt() ?: 5,
                         userName = homeState.userName,
+                        burnoutAlert = homeState.trends?.burnoutAlert ?: false,
                         onStartBreathing = onNavigateToBreathing,
                         onStartAiCoach = onNavigateToAiCoach,
                         modifier = Modifier.padding(horizontal = 0.dp) // Resetting potential internal padding
