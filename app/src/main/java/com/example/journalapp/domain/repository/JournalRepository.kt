@@ -18,4 +18,5 @@ interface JournalRepository {
         voiceFilePath: String? = null,
         audioDuration: Long = 0
     )
+    fun scheduleAiAnalysis(entryId: Long)
 }

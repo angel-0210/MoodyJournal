@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface JournalDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertEntry(entry: JournalEntry)
+    suspend fun insertEntry(entry: JournalEntry): Long
 
     @Update
     suspend fun updateEntry(entry: JournalEntry)

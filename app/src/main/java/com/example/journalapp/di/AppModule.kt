@@ -4,7 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-  import com.example.journalapp.data.local.JournalDatabase
+import androidx.work.WorkManager
+import com.example.journalapp.data.local.JournalDatabase
 import com.example.journalapp.data.local.dao.JournalDao
 import com.example.journalapp.data.local.dao.UserDao
 import com.example.journalapp.data.remote.ai.GeminiService
@@ -13,7 +14,9 @@ import com.example.journalapp.data.repository.UserRepositoryImpl
 import com.example.journalapp.domain.repository.JournalRepository
 import com.example.journalapp.domain.repository.UserRepository
 import com.example.journalapp.security.SecurityManager
+import com.example.journalapp.util.AndroidAudioPlayer
 import com.example.journalapp.util.AndroidAudioRecorder
+import com.example.journalapp.util.AudioPlayer
 import com.example.journalapp.util.AudioRecorder
 import dagger.Module
 import dagger.Provides
@@ -33,6 +36,12 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
 val MIGRATION_6_7 = object : Migration(6, 7) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE journal_entries ADD COLUMN audioDuration INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE journal_entries ADD COLUMN isAiAnalyzed INTEGER NOT NULL DEFAULT 0")
     }
 }
 
@@ -73,7 +82,7 @@ object AppModule {
             "journal_db"
         )
         .openHelperFactory(factory)
-        .addMigrations(MIGRATION_2_3, MIGRATION_6_7)
+        .addMigrations(MIGRATION_2_3, MIGRATION_6_7, MIGRATION_7_8)
         .build()
     }
 
@@ -97,14 +106,30 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideJournalRepository(dao: JournalDao, geminiService: GeminiService): JournalRepository {
-        return JournalRepositoryImpl(dao, geminiService)
+    fun provideJournalRepository(
+        dao: JournalDao,
+        geminiService: GeminiService,
+        workManager: WorkManager
+    ): JournalRepository {
+        return JournalRepositoryImpl(dao, geminiService, workManager)
+    }
+
+    @Provides
+    @Singleton
+    fun provideWorkManager(@ApplicationContext context: Context): WorkManager {
+        return WorkManager.getInstance(context)
     }
 
     @Provides
     @Singleton
     fun provideAudioRecorder(@ApplicationContext context: Context): AudioRecorder {
         return AndroidAudioRecorder(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAudioPlayer(@ApplicationContext context: Context): AudioPlayer {
+        return AndroidAudioPlayer(context)
     }
 
     @Provides

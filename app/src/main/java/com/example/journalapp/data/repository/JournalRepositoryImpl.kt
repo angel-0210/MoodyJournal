@@ -1,9 +1,10 @@
 package com.example.journalapp.data.repository
 
+import androidx.work.*
 import com.example.journalapp.data.local.dao.JournalDao
 import com.example.journalapp.data.local.entity.JournalEntry
 import com.example.journalapp.data.remote.ai.GeminiService
-import com.example.journalapp.data.remote.ai.SentimentResult
+import com.example.journalapp.data.remote.ai.worker.AiAnalysisWorker
 import com.example.journalapp.domain.repository.JournalRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -12,7 +13,8 @@ import javax.inject.Singleton
 @Singleton
 class JournalRepositoryImpl @Inject constructor(
     private val journalDao: JournalDao,
-    private val geminiService: GeminiService
+    private val geminiService: GeminiService,
+    private val workManager: WorkManager
 ) : JournalRepository {
     override fun getAllEntries(): Flow<List<JournalEntry>> = journalDao.getAllEntries()
 
@@ -47,8 +49,31 @@ class JournalRepositoryImpl @Inject constructor(
             aiSummary = aiResult.summary,
             sentimentScore = aiResult.sentimentScore,
             burnoutRisk = aiResult.burnoutRisk,
-            emotionTags = if (aiResult.tags.isNotEmpty()) aiResult.tags.joinToString(",") else ""
+            emotionTags = if (aiResult.tags.isNotEmpty()) aiResult.tags.joinToString(",") else "",
+            isAiAnalyzed = aiResult.mood != "Error"
         )
-        journalDao.insertEntry(entry)
+        val id = journalDao.insertEntry(entry)
+        
+        if (aiResult.mood == "Error") {
+            scheduleAiAnalysis(id)
+        }
+    }
+
+    override fun scheduleAiAnalysis(entryId: Long) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val workRequest = OneTimeWorkRequestBuilder<AiAnalysisWorker>()
+            .setConstraints(constraints)
+            .setInputData(workDataOf(AiAnalysisWorker.KEY_ENTRY_ID to entryId))
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, java.util.concurrent.TimeUnit.MINUTES)
+            .build()
+
+        workManager.enqueueUniqueWork(
+            "ai_analysis_$entryId",
+            ExistingWorkPolicy.REPLACE,
+            workRequest
+        )
     }
 }

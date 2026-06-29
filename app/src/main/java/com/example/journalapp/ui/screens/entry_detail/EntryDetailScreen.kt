@@ -36,6 +36,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +71,7 @@ fun EntryDetailScreen(
     viewModel: EntryDetailViewModel = hiltViewModel()
 ) {
     val entry by viewModel.entry.collectAsState()
+    val playbackState by viewModel.playbackState.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     CloudBackground {
@@ -115,6 +118,14 @@ fun EntryDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(24.dp)
                     ) {
                         EntryHeader(entry)
+
+                        if (entry.voiceFilePath != null) {
+                            AudioPlayerCard(
+                                playbackState = playbackState,
+                                onTogglePlayback = viewModel::togglePlayback,
+                                onSeek = viewModel::seekTo
+                            )
+                        }
 
                         CloudCard(modifier = Modifier.fillMaxWidth()) {
                             Text(
@@ -195,6 +206,71 @@ fun EntryHeader(entry: JournalEntry) {
             letterSpacing = 1.sp
         )
     }
+}
+
+@Composable
+fun AudioPlayerCard(
+    playbackState: PlaybackState,
+    onTogglePlayback: () -> Unit,
+    onSeek: (Float) -> Unit
+) {
+    CloudCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                IconButton(
+                    onClick = onTogglePlayback,
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        if (playbackState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = "Play/Pause",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+                
+                Spacer(modifier = Modifier.width(8.dp))
+                
+                Column(modifier = Modifier.weight(1f)) {
+                    Slider(
+                        value = playbackState.currentPosition.toFloat(),
+                        onValueChange = onSeek,
+                        valueRange = 0f..playbackState.duration.coerceAtLeast(1).toFloat(),
+                        colors = SliderDefaults.colors(
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.primary,
+                            inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                        ),
+                        modifier = Modifier.height(24.dp)
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = formatDuration(playbackState.currentPosition.toLong()),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                        )
+                        Text(
+                            text = formatDuration(playbackState.duration.toLong()),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun formatDuration(millis: Long): String {
+    val seconds = (millis / 1000) % 60
+    val minutes = (millis / (1000 * 60)) % 60
+    return String.format("%02d:%02d", minutes, seconds)
 }
 
 @Composable

@@ -1,39 +1,93 @@
 package com.example.journalapp.ui.screens.add_entry
 
 import android.Manifest
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SentimentDissatisfied
+import androidx.compose.material.icons.rounded.SentimentNeutral
+import androidx.compose.material.icons.rounded.SentimentVeryDissatisfied
+import androidx.compose.material.icons.rounded.SentimentVerySatisfied
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Whatshot
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.journalapp.ui.components.*
-import com.example.journalapp.ui.theme.*
-import com.example.journalapp.util.SpeechState
 import com.example.journalapp.data.remote.ai.SentimentResult
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.journalapp.ui.components.CloudBackground
+import com.example.journalapp.ui.components.CloudTextField
+import com.example.journalapp.ui.components.GlassCard
+import com.example.journalapp.ui.theme.JournalAppTheme
+import com.example.journalapp.ui.theme.MoodAngry
+import com.example.journalapp.ui.theme.MoodAnxious
+import com.example.journalapp.ui.theme.MoodHappy
+import com.example.journalapp.ui.theme.MoodNeutral
+import com.example.journalapp.ui.theme.MoodSad
+import com.example.journalapp.ui.theme.WellnessGradient
+import com.example.journalapp.util.SpeechState
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -81,7 +135,7 @@ fun AddEntryScreen(
 fun AddEntryContent(
     uiState: AddEntryUiState,
     speechState: SpeechState,
-    aiPreview: com.example.journalapp.data.remote.ai.SentimentResult?,
+    aiPreview: SentimentResult?,
     onBack: () -> Unit,
     onSave: () -> Unit,
     onRecordClick: () -> Unit,
@@ -330,15 +384,33 @@ fun AiAnalysisPreviewCard(preview: SentimentResult) {
 }
 
 @Composable
-fun RecordingHeader(isRecording: Boolean) {
+fun RecordingHeader(recordingState: RecordingState, durationMillis: Long) {
+    val durationText = remember(durationMillis) {
+        val seconds = (durationMillis / 1000) % 60
+        val minutes = (durationMillis / (1000 * 60)) % 60
+        String.format("%02d:%02d", minutes, seconds)
+    }
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = if (isRecording) "Listening..." else "Share your thoughts",
+            text = when (recordingState) {
+                RecordingState.RECORDING -> "Listening..."
+                RecordingState.PAUSED -> "Paused"
+                RecordingState.IDLE -> "Share your thoughts"
+            },
             style = MaterialTheme.typography.headlineSmall,
-            color = if (isRecording) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+            color = if (recordingState == RecordingState.RECORDING) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.ExtraLight
         )
-        if (isRecording) {
+        
+        if (recordingState != RecordingState.IDLE) {
+            Text(
+                text = durationText,
+                style = MaterialTheme.typography.displayMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                fontWeight = FontWeight.Bold
+            )
+        } else {
             Text(
                 text = "I'm here to listen. Speak naturally.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -349,7 +421,8 @@ fun RecordingHeader(isRecording: Boolean) {
 }
 
 @Composable
-fun RecordingButton(isRecording: Boolean, onClick: () -> Unit) {
+fun RecordingButton(recordingState: RecordingState, onClick: () -> Unit) {
+    val isRecording = recordingState == RecordingState.RECORDING
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val scale by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -389,7 +462,7 @@ fun RecordingButton(isRecording: Boolean, onClick: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                imageVector = if (isRecording) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                imageVector = if (recordingState != RecordingState.IDLE) Icons.Rounded.Stop else Icons.Rounded.Mic,
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
                 tint = MaterialTheme.colorScheme.onBackground
@@ -581,6 +654,9 @@ fun AddEntryScreenPreview() {
             onBack = {},
             onSave = {},
             onRecordClick = {},
+            onPauseClick = {},
+            onResumeClick = {},
+            onCancelClick = {},
             onTitleChange = {},
             onContentChange = {},
             onMoodChange = {}
@@ -602,6 +678,9 @@ fun AddEntryScreenRecordingPreview() {
             onBack = {},
             onSave = {},
             onRecordClick = {},
+            onPauseClick = {},
+            onResumeClick = {},
+            onCancelClick = {},
             onTitleChange = {},
             onContentChange = {},
             onMoodChange = {}

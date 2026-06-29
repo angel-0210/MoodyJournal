@@ -1,8 +1,6 @@
 package com.example.journalapp.ui.screens.add_entry
 
 import android.app.Application
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.journalapp.data.local.entity.JournalEntry
@@ -17,8 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
-import java.util.Timer
-import java.util.TimerTask
 import javax.inject.Inject
 
 @HiltViewModel
@@ -40,7 +36,7 @@ class AddEntryViewModel @Inject constructor(
     val speechState = speechParser.state
 
     private var currentAudioFile: File? = null
-    private var durationTimer: Timer? = null
+    private var durationJob: kotlinx.coroutines.Job? = null
     private var startTime: Long = 0
 
     fun onTitleChange(newTitle: String) {
@@ -106,18 +102,19 @@ class AddEntryViewModel @Inject constructor(
     }
 
     private fun startDurationTimer() {
+        durationJob?.cancel()
         startTime = System.currentTimeMillis() - _uiState.value.recordingDurationMillis
-        durationTimer = Timer()
-        durationTimer?.scheduleAtFixedRate(object : TimerTask() {
-            override fun run() {
+        durationJob = viewModelScope.launch {
+            while (true) {
                 _uiState.update { it.copy(recordingDurationMillis = System.currentTimeMillis() - startTime) }
+                kotlinx.coroutines.delay(100)
             }
-        }, 0, 100)
+        }
     }
 
     private fun stopDurationTimer() {
-        durationTimer?.cancel()
-        durationTimer = null
+        durationJob?.cancel()
+        durationJob = null
     }
 
     fun cancelRecording() {

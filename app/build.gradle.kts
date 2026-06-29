@@ -93,6 +93,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
     implementation(libs.compose.calendar)
     implementation(libs.material)
     testImplementation(libs.junit)
@@ -111,4 +112,5 @@ dependencies {
     "ksp"(libs.androidx.room.compiler)
     "ksp"(libs.moshi.kotlin.codegen)
     "ksp"(libs.hilt.compiler)
+    "ksp"(libs.androidx.hilt.compiler)
 }
