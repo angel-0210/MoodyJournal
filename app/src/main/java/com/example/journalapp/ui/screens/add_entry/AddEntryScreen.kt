@@ -57,7 +57,7 @@ fun AddEntryScreen(
         onBack = onBack,
         onSave = { viewModel.saveEntry(onBack) },
         onRecordClick = {
-            if (speechState.isSpeaking) {
+            if (uiState.recordingState == RecordingState.RECORDING || uiState.recordingState == RecordingState.PAUSED) {
                 viewModel.stopListening()
             } else {
                 if (permissionState.status.isGranted) {
@@ -67,6 +67,9 @@ fun AddEntryScreen(
                 }
             }
         },
+        onPauseClick = viewModel::pauseRecording,
+        onResumeClick = viewModel::resumeRecording,
+        onCancelClick = viewModel::cancelRecording,
         onTitleChange = viewModel::onTitleChange,
         onContentChange = viewModel::onContentChange,
         onMoodChange = viewModel::onMoodChange
@@ -82,6 +85,9 @@ fun AddEntryContent(
     onBack: () -> Unit,
     onSave: () -> Unit,
     onRecordClick: () -> Unit,
+    onPauseClick: () -> Unit,
+    onResumeClick: () -> Unit,
+    onCancelClick: () -> Unit,
     onTitleChange: (String) -> Unit,
     onContentChange: (String) -> Unit,
     onMoodChange: (String) -> Unit
@@ -110,8 +116,8 @@ fun AddEntryContent(
                         if (uiState.isLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                         } else {
-                            TextButton(onClick = onSave) {
-                                Text("Save", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
+                            TextButton(onClick = onSave, enabled = uiState.recordingState == RecordingState.IDLE) {
+                                Text("Save", fontWeight = FontWeight.Bold, color = if(uiState.recordingState == RecordingState.IDLE) MaterialTheme.colorScheme.primary else Color.Gray, fontSize = 16.sp)
                             }
                         }
                     },
@@ -131,20 +137,55 @@ fun AddEntryContent(
             ) {
                 Spacer(modifier = Modifier.height(24.dp))
 
-                RecordingHeader(isRecording = speechState.isSpeaking)
+                RecordingHeader(
+                    recordingState = uiState.recordingState,
+                    durationMillis = uiState.recordingDurationMillis
+                )
 
                 Spacer(modifier = Modifier.height(40.dp))
 
-                RecordingButton(
-                    isRecording = speechState.isSpeaking,
-                    onClick = onRecordClick
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    if (uiState.recordingState != RecordingState.IDLE) {
+                        IconButton(
+                            onClick = onCancelClick,
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(Icons.Rounded.Delete, contentDescription = "Cancel", tint = MaterialTheme.colorScheme.error)
+                        }
+                        Spacer(modifier = Modifier.width(24.dp))
+                    }
+
+                    RecordingButton(
+                        recordingState = uiState.recordingState,
+                        onClick = onRecordClick
+                    )
+
+                    if (uiState.recordingState != RecordingState.IDLE) {
+                        Spacer(modifier = Modifier.width(24.dp))
+                        IconButton(
+                            onClick = {
+                                if (uiState.recordingState == RecordingState.RECORDING) onPauseClick()
+                                else onResumeClick()
+                            },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                if (uiState.recordingState == RecordingState.RECORDING) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = if (uiState.recordingState == RecordingState.RECORDING) "Pause" else "Resume",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(40.dp))
 
                 RecordingFeedback(
                     spokenText = speechState.spokenText,
-                    isRecording = speechState.isSpeaking
+                    isRecording = uiState.recordingState == RecordingState.RECORDING
                 )
 
                 if (uiState.isAiAnalyzing) {

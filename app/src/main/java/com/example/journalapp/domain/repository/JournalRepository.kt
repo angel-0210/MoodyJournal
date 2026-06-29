@@ -10,5 +10,12 @@ interface JournalRepository {
     suspend fun updateEntry(entry: JournalEntry)
     suspend fun deleteEntry(entry: JournalEntry)
     fun searchEntries(query: String): Flow<List<JournalEntry>>
-    suspend fun analyzeAndSaveEntry(title: String, content: String, userMood: String, intensity: Int)
+    suspend fun analyzeAndSaveEntry(
+        title: String,
+        content: String,
+        userMood: String,
+        intensity: Int,
+        voiceFilePath: String? = null,
+        audioDuration: Long = 0
+    )
 }

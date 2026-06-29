@@ -26,11 +26,20 @@ class JournalRepositoryImpl @Inject constructor(
 
     override fun searchEntries(query: String): Flow<List<JournalEntry>> = journalDao.searchEntries(query)
 
-    override suspend fun analyzeAndSaveEntry(title: String, content: String, userMood: String, intensity: Int) {
+    override suspend fun analyzeAndSaveEntry(
+        title: String,
+        content: String,
+        userMood: String,
+        intensity: Int,
+        voiceFilePath: String?,
+        audioDuration: Long
+    ) {
         val aiResult = geminiService.analyzeSentiment(content)
         val entry = JournalEntry(
             title = title,
             content = content,
+            voiceFilePath = voiceFilePath,
+            audioDuration = audioDuration,
             mood = if (aiResult.mood != "Error" && aiResult.mood.isNotEmpty()) aiResult.mood else userMood,
             moodIntensity = intensity,
             stressLevel = if (aiResult.stressLevel > 0) aiResult.stressLevel else 5,

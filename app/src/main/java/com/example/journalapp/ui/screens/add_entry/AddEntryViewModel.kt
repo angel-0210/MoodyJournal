@@ -9,19 +9,24 @@ import com.example.journalapp.data.local.entity.JournalEntry
 import com.example.journalapp.data.remote.ai.GeminiService
 import com.example.journalapp.data.remote.ai.SentimentResult
 import com.example.journalapp.domain.repository.JournalRepository
+import com.example.journalapp.util.AudioRecorder
 import com.example.journalapp.util.SpeechToTextParser
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
+import java.util.Timer
+import java.util.TimerTask
 import javax.inject.Inject
 
 @HiltViewModel
 class AddEntryViewModel @Inject constructor(
     application: Application,
     private val repository: JournalRepository,
-    private val geminiService: GeminiService
+    private val geminiService: GeminiService,
+    private val audioRecorder: AudioRecorder
 ) : AndroidViewModel(application) {
 
     private val speechParser = SpeechToTextParser(application)
@@ -33,6 +38,10 @@ class AddEntryViewModel @Inject constructor(
     val aiPreview = _aiPreview.asStateFlow()
 
     val speechState = speechParser.state
+
+    private var currentAudioFile: File? = null
+    private var durationTimer: Timer? = null
+    private var startTime: Long = 0
 
     fun onTitleChange(newTitle: String) {
         _uiState.update { it.copy(title = newTitle) }
@@ -51,11 +60,42 @@ class AddEntryViewModel @Inject constructor(
     }
 
     fun startListening() {
-        speechParser.startListening()
+        val audioDir = File(getApplication<Application>().filesDir, "audio")
+        if (!audioDir.exists()) audioDir.mkdirs()
+        
+        val file = File(audioDir, "recording_${System.currentTimeMillis()}.m4a")
+        currentAudioFile = file
+        
+        try {
+            audioRecorder.start(file)
+            speechParser.startListening()
+            
+            _uiState.update { it.copy(recordingState = RecordingState.RECORDING) }
+            startDurationTimer()
+        } catch (e: Exception) {
+            _uiState.update { it.copy(error = "Failed to start recording: ${e.message}") }
+        }
+    }
+
+    fun pauseRecording() {
+        audioRecorder.pause()
+        _uiState.update { it.copy(recordingState = RecordingState.PAUSED) }
+        stopDurationTimer()
+    }
+
+    fun resumeRecording() {
+        audioRecorder.resume()
+        _uiState.update { it.copy(recordingState = RecordingState.RECORDING) }
+        startDurationTimer()
     }
 
     fun stopListening() {
         speechParser.stopListening()
+        audioRecorder.stop()
+        stopDurationTimer()
+        
+        _uiState.update { it.copy(recordingState = RecordingState.IDLE) }
+        
         // Append spoken text to content when stopped
         val currentSpoken = speechState.value.spokenText
         if (currentSpoken.isNotEmpty()) {
@@ -63,6 +103,28 @@ class AddEntryViewModel @Inject constructor(
             _uiState.update { it.copy(content = newContent) }
             analyzeContent(newContent)
         }
+    }
+
+    private fun startDurationTimer() {
+        startTime = System.currentTimeMillis() - _uiState.value.recordingDurationMillis
+        durationTimer = Timer()
+        durationTimer?.scheduleAtFixedRate(object : TimerTask() {
+            override fun run() {
+                _uiState.update { it.copy(recordingDurationMillis = System.currentTimeMillis() - startTime) }
+            }
+        }, 0, 100)
+    }
+
+    private fun stopDurationTimer() {
+        durationTimer?.cancel()
+        durationTimer = null
+    }
+
+    fun cancelRecording() {
+        stopListening()
+        currentAudioFile?.delete()
+        currentAudioFile = null
+        _uiState.update { it.copy(recordingDurationMillis = 0) }
     }
 
     private fun analyzeContent(content: String) {
@@ -92,7 +154,9 @@ class AddEntryViewModel @Inject constructor(
                 title = _uiState.value.title.ifBlank { "Untitled" },
                 content = _uiState.value.content,
                 userMood = _uiState.value.mood,
-                intensity = _uiState.value.moodIntensity
+                intensity = _uiState.value.moodIntensity,
+                voiceFilePath = currentAudioFile?.absolutePath,
+                audioDuration = _uiState.value.recordingDurationMillis
             )
             _uiState.update { it.copy(isLoading = false) }
             onSuccess()
@@ -112,5 +176,11 @@ data class AddEntryUiState(
     val moodIntensity: Int = 5,
     val isLoading: Boolean = false,
     val isAiAnalyzing: Boolean = false,
+    val recordingState: RecordingState = RecordingState.IDLE,
+    val recordingDurationMillis: Long = 0,
     val error: String? = null
 )
+
+enum class RecordingState {
+    IDLE, RECORDING, PAUSED
+}

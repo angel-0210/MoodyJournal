@@ -19,6 +19,7 @@ data class JournalEntry(
     val sentimentScore: Float = 0f,
     val burnoutRisk: Int = 0,
     val isFavorite: Boolean = false,
+    val audioDuration: Long = 0, // Duration in milliseconds
     val attachmentsJson: String = "[]", // List of attachment paths or metadata
     val emotionTags: String, // Comma-separated or JSON
     val notes: String? = null,

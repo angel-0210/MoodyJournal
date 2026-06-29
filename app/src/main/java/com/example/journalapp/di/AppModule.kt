@@ -13,6 +13,8 @@ import com.example.journalapp.data.repository.UserRepositoryImpl
 import com.example.journalapp.domain.repository.JournalRepository
 import com.example.journalapp.domain.repository.UserRepository
 import com.example.journalapp.security.SecurityManager
+import com.example.journalapp.util.AndroidAudioRecorder
+import com.example.journalapp.util.AudioRecorder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,6 +27,12 @@ import javax.inject.Singleton
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
         // No schema changes. Migration exists to replace destructive migration with safe upgrade.
+    }
+}
+
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE journal_entries ADD COLUMN audioDuration INTEGER NOT NULL DEFAULT 0")
     }
 }
 
@@ -65,7 +73,7 @@ object AppModule {
             "journal_db"
         )
         .openHelperFactory(factory)
-        .addMigrations(MIGRATION_2_3)
+        .addMigrations(MIGRATION_2_3, MIGRATION_6_7)
         .build()
     }
 
@@ -91,6 +99,12 @@ object AppModule {
     @Singleton
     fun provideJournalRepository(dao: JournalDao, geminiService: GeminiService): JournalRepository {
         return JournalRepositoryImpl(dao, geminiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAudioRecorder(@ApplicationContext context: Context): AudioRecorder {
+        return AndroidAudioRecorder(context)
     }
 
     @Provides
